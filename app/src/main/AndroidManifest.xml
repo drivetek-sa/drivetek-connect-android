@@ -96,7 +96,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="Pangolin"
+            android:label="@string/app_name"
             >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -118,7 +118,7 @@
             android:name=".tile.PangolinTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="Connect Pangolin"
+            android:label="Connect Drivetek"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

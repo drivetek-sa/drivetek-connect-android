@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Pangolin</string>
-    <string name="permission_label">control Pangolin tunnels</string>
-    <string name="permission_description">control Pangolin tunnels, enabling and disabling tunnels at will.</string>
+    <string name="app_name">Drivetek Connect</string>
+    <string name="permission_label">control Drivetek Connect tunnels</string>
+    <string name="permission_description">control Drivetek Connect tunnels, enabling and disabling tunnels at will.</string>
     <string name="disable_always_on_before_disconnect">Disable Always-On VPN in Android settings before disconnecting.</string>
     <string name="persistent_vpn_notification_title">Show Persistent VPN Notification</string>
     <string name="persistent_vpn_notification_summary">Keep a status notification while connected. A temporary notification may still appear when connecting or recovering. Android’s own VPN indicators are unaffected.</string>
-    <string name="vpn_notification_permission_denied">Allow notifications for Pangolin in Android settings to show VPN status.</string>
+    <string name="vpn_notification_permission_denied">Allow notifications for Drivetek Connect in Android settings to show VPN status.</string>
 
     <!-- VPN app exclusion -->
     <string name="excluded_apps_title">Excluded Apps</string>
@@ -47,7 +47,7 @@
     <string name="resources_use_exit_node">Use as Exit Node</string>
     <string name="resources_stop_exit_node">Stop Using as Exit Node</string>
     <string name="resources_exit_node_locked">Your organization chooses the exit node, so it can\'t be changed here.</string>
-    <string name="resources_connect_notice">Connect to Pangolin to reach this resource.</string>
+    <string name="resources_connect_notice">Connect to Drivetek Connect to reach this resource.</string>
     <string name="resources_connect">Connect</string>
     <string name="resources_type">Type</string>
     <string name="resources_address">Address</string>

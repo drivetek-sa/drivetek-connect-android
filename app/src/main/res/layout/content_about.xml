@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pangolin"
+            android:text="@string/app_name"
             android:textColor="?attr/colorOnSurface"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -91,6 +91,16 @@
                         android:text="© 2025 Fossorial, Inc."
                         android:textSize="16sp"
                         android:textColor="?attr/colorOnSurface" />
+
+                    <!-- Drivetek Connect is a rebranded build; AGPL-3.0 asks for a source link. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:autoLink="web"
+                        android:text="Drivetek Connect is a rebranded build of the Pangolin client, licensed under AGPL-3.0. Source: https://github.com/t1nk333r/drivetek-connect-android"
+                        android:textSize="12sp"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
             </LinearLayout>

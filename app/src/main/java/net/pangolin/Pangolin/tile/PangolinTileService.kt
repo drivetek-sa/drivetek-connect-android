@@ -107,7 +107,7 @@ class PangolinTileService : TileService() {
     private fun setTileState(active: Boolean, label: String, clickable: Boolean) {
         val tile = qsTile ?: return
 
-        tile.contentDescription = "Pangolin VPN"
+        tile.contentDescription = "Drivetek Connect VPN"
         tile.icon = Icon.createWithResource(this, net.pangolin.Pangolin.R.drawable.ic_tile)
 
         tile.state = when {

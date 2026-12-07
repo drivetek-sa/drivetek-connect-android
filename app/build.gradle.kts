@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,17 +12,36 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "net.pangolin.Pangolin"
+        applicationId = "sa.drivetek.connect"
         minSdk = 24
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.12.0"
+        versionCode = 3501
+        versionName = "0.12.0-dtc.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The Drivetek Connect release key lives outside the repo. Without the
+    // properties file the release build stays unsigned, as upstream.
+    val keystoreProps = Properties().apply {
+        val path = (findProperty("drivetekKeystoreProperties") as String?)
+            ?: "${System.getProperty("user.home")}/.config/drivetek-connect/keystore.properties"
+        file(path).takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -430,10 +430,10 @@ class MainActivity : BaseNavigationActivity() {
 
     private fun showStrictPrivateDnsDialog(server: String) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Private DNS is bypassing Pangolin")
+            .setTitle("Private DNS is bypassing Drivetek Connect")
             .setMessage(
                 "Android's Private DNS is set to \"$server\". In this mode Android sends all " +
-                    "DNS lookups directly to that provider, so Pangolin aliases and private " +
+                    "DNS lookups directly to that provider, so resource aliases and private " +
                     "resources will not resolve.\n\nTo use them, set Settings → Network & " +
                     "internet → Private DNS to \"Automatic\" or \"Off\"."
             )

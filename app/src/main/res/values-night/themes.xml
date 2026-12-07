@@ -4,21 +4,21 @@
     <style name="Base.Theme.Pangolin" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Primary brand color -->
         <item name="colorPrimary">@color/pangolin_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/drivetek_navy_deep</item>
         <item name="colorPrimaryContainer">@color/pangolin_primary</item>
-        <item name="colorOnPrimaryContainer">#FFFFAB91</item>
+        <item name="colorOnPrimaryContainer">@color/drivetek_navy_deep</item>
 
         <!-- Secondary brand color -->
         <item name="colorSecondary">@color/pangolin_secondary</item>
         <item name="colorOnSecondary">@color/black</item>
         <item name="colorSecondaryContainer">@color/pangolin_primary</item>
-        <item name="colorOnSecondaryContainer">@color/gray_light</item>
+        <item name="colorOnSecondaryContainer">@color/drivetek_navy_deep</item>
 
         <!-- Tertiary brand color -->
         <item name="colorTertiary">@color/pangolin_tertiary</item>
         <item name="colorOnTertiary">@color/black</item>
         <item name="colorTertiaryContainer">@color/pangolin_primary</item>
-        <item name="colorOnTertiaryContainer">@color/gray_light</item>
+        <item name="colorOnTertiaryContainer">@color/drivetek_navy_deep</item>
 
         <!-- Error colors -->
         <item name="colorError">#FFCF6679</item>

@@ -139,7 +139,7 @@ class LogsActivity : AppCompatActivity() {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Pangolin Logs")
+                putExtra(Intent.EXTRA_SUBJECT, "Drivetek Connect Logs")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
@@ -183,7 +183,7 @@ class LogsActivity : AppCompatActivity() {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/zip"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Pangolin Logs (All)")
+                putExtra(Intent.EXTRA_SUBJECT, "Drivetek Connect Logs (All)")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             
