@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Drivetek "D" (drivetek.sa favicon.svg), white with the teal dot. -->
+<!-- Drivetek "fold" D (drivetek.sa logo.svg), white with the teal fold.
+     Scaled so the whole D stays inside the 66dp safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <group android:scaleX="0.34" android:scaleY="0.34"
-      android:translateX="20.0" android:translateY="18.64">
+  <group android:scaleX="0.28" android:scaleY="0.28"
+      android:translateX="17.6" android:translateY="18.72">
     <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-        android:pathData="M160.6468085106383 108.90212765957446Q160.6468085106383 128.86808510638298 151.7404255319149 144.5276595744681Q142.8340425531915 160.1872340425532 126.48936170212767 169.0936170212766Q110.14468085106382 178.0 88.61276595744681 178.0H34.0V40.0H88.61276595744681Q110.34042553191489 40.0 126.68510638297873 48.710638297872336Q143.02978723404257 57.42127659574467 151.83829787234043 73.08085106382978Q160.6468085106383 88.7404255319149 160.6468085106383 108.90212765957446ZM121.6936170212766 108.90212765957446Q121.6936170212766 91.87234042553192 112.10212765957446 82.57446808510639Q102.51063829787233 73.27659574468085 85.67659574468085 73.27659574468085H72.36595744680851V144.13617021276596H85.67659574468085Q102.51063829787233 144.13617021276596 112.10212765957446 134.93617021276594Q121.6936170212766 125.73617021276596 121.6936170212766 108.90212765957446Z"/>
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
-        android:pathData="M90,86 L90,96"/>
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
-        android:pathData="M90,105 L90,115"/>
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
-        android:pathData="M90,124 L90,134"/>
-    <path android:fillColor="#00B8A9" android:strokeColor="#0A1F44" android:strokeWidth="6"
-        android:pathData="M147,30 a19,19 0 1,0 0.01,0 Z"/>
+        android:pathData="M52,210V82L92,42H124A84,84 0,0 1,124 210ZM92,82V170H124A44,44 0,0 0,124 82Z"/>
+    <path android:fillColor="#FF00B8A9"
+        android:pathData="M52,82L92,42V82Z"/>
   </group>
 </vector>
