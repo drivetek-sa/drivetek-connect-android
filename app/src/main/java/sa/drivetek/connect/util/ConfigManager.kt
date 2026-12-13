@@ -114,7 +114,7 @@ class ConfigManager private constructor(private val context: Context) {
     fun orgConfig(orgId: String): OrgConfig? = _orgConfigs.value[orgId]
 
     /**
-     * The settings for orgId: server, then its section of pangolin.json, then global. The global
+     * The settings for orgId: server, then its section of drivetek-connect.json, then global. The global
      * ones are re-read from storage, so what the tunnel starts with is always what the Settings
      * screen saved, even if a change notification was missed.
      */
@@ -139,7 +139,7 @@ class ConfigManager private constructor(private val context: Context) {
     val activeScope: SettingsScope
         get() = if (isOrgMode) SettingsScope.ORG else SettingsScope.GLOBAL
 
-    /** Saves a change to the active org's section of pangolin.json. */
+    /** Saves a change to the active org's section of drivetek-connect.json. */
     fun updateActiveOrgConfig(transform: (OrgConfig) -> OrgConfig): Boolean {
         val orgId = _activeOrg.value?.id ?: return false
         val configs = _orgConfigs.value.toMutableMap()
@@ -174,7 +174,7 @@ class ConfigManager private constructor(private val context: Context) {
      */
     fun resetActiveOrgConfig(): Boolean = updateActiveOrgConfig { it.withoutOwnSettings() }
 
-    private fun orgConfigFile(): File = File(File(context.filesDir, "Pangolin"), "pangolin.json")
+    private fun orgConfigFile(): File = File(AppFiles.dataDir(context), AppFiles.ORG_CONFIG_FILE)
 
     private fun loadOrgConfigs(): Map<String, OrgConfig> {
         val file = orgConfigFile()
@@ -182,7 +182,7 @@ class ConfigManager private constructor(private val context: Context) {
         return try {
             json.decodeFromString<OrgConfigFile>(file.readText()).orgs
         } catch (e: Exception) {
-            Log.e(tag, "Error loading pangolin.json: ${e.message}", e)
+            Log.e(tag, "Error loading ${AppFiles.ORG_CONFIG_FILE}: ${e.message}", e)
             emptyMap()
         }
     }
@@ -195,7 +195,7 @@ class ConfigManager private constructor(private val context: Context) {
             _orgConfigs.value = configs
             true
         } catch (e: Exception) {
-            Log.e(tag, "Error saving pangolin.json: ${e.message}", e)
+            Log.e(tag, "Error saving ${AppFiles.ORG_CONFIG_FILE}: ${e.message}", e)
             false
         }
     }

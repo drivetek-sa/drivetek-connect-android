@@ -240,11 +240,11 @@ class AccountManager private constructor(private val context: Context) {
     }
 
     private fun getAccountStoreFile(): File {
-        val dir = File(context.filesDir, "Pangolin")
+        val dir = AppFiles.dataDir(context)
         if (!dir.exists()) {
             dir.mkdirs()
         }
-        return File(dir, "accounts.json")
+        return File(dir, AppFiles.ACCOUNTS_FILE)
     }
 
     companion object {

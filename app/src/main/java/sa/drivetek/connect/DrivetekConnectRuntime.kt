@@ -19,6 +19,7 @@ import sa.drivetek.connect.PacketTunnel.GoBackend
 import sa.drivetek.connect.drop.DropModel
 import sa.drivetek.connect.util.APIClient
 import sa.drivetek.connect.util.AccountManager
+import sa.drivetek.connect.util.AppFiles
 import sa.drivetek.connect.util.DrivetekServer
 import sa.drivetek.connect.util.AndroidFingerprintCollector
 import sa.drivetek.connect.util.AuthManager
@@ -29,7 +30,6 @@ import sa.drivetek.connect.util.SocketManager
 import sa.drivetek.connect.util.TunnelManager
 import sa.drivetek.connect.util.TunnelStartResult
 import sa.drivetek.connect.util.TunnelState
-import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 private const val INITIAL_RECONNECT_DELAY_MS = 1_000L
@@ -157,7 +157,7 @@ class DrivetekConnectRuntime(private val context: Context) {
     val secretManager: SecretManager = SecretManager.getInstance(context)
     val accountManager: AccountManager = AccountManager.getInstance(context)
     val configManager: ConfigManager = ConfigManager.getInstance(context)
-    val socketManager = SocketManager(File(context.filesDir, "pangolin.sock").absolutePath)
+    val socketManager = SocketManager(AppFiles.socketFile(context).absolutePath)
     val fingerprintManager = FingerprintManager(
         context,
         socketManager,

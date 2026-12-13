@@ -65,7 +65,7 @@ class VpnServiceLifecycleTest {
             assertFalse(backend.isAlwaysOn)
 
             val manager = context.getSystemService(NotificationManager::class.java)
-            val channel = manager.getNotificationChannel("pangolin_vpn")
+            val channel = manager.getNotificationChannel("drivetek_connect_vpn")
             assertNotNull(channel)
             assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)
         } finally {

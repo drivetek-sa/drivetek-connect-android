@@ -10,7 +10,7 @@ import java.security.KeyStore
 
 class SecretManager private constructor(context: Context) {
     private val tag = "SecretManager"
-    private val prefsFileName = "pangolin_secrets"
+    private val prefsFileName = AppFiles.SECRETS_PREFS
     
     private val sharedPreferences: SharedPreferences = createEncryptedPrefs(context)
     
@@ -27,19 +27,8 @@ class SecretManager private constructor(context: Context) {
         }
     }
     
-    private fun buildEncryptedSharedPreferences(context: Context): SharedPreferences {
-        val masterKey = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-            
-        return EncryptedSharedPreferences.create(
-            context,
-            prefsFileName,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }
+    private fun buildEncryptedSharedPreferences(context: Context): SharedPreferences =
+        openEncryptedPrefs(context, prefsFileName)
     
     private fun clearCorruptedPrefs(context: Context) {
         Log.w(tag, "Clearing corrupted EncryptedSharedPreferences files")
@@ -124,6 +113,20 @@ class SecretManager private constructor(context: Context) {
     companion object {
         @Volatile
         private var instance: SecretManager? = null
+
+        /** Opens the EncryptedSharedPreferences file [name], under androidx's default master key. */
+        fun openEncryptedPrefs(context: Context, name: String): SharedPreferences {
+            val masterKey = MasterKey.Builder(context)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            return EncryptedSharedPreferences.create(
+                context,
+                name,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        }
 
         fun getInstance(context: Context): SecretManager {
             return instance ?: synchronized(this) {

@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import com.google.android.material.appbar.MaterialToolbar
+import sa.drivetek.connect.util.AppFiles
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -69,7 +70,7 @@ class LogsActivity : AppCompatActivity() {
     }
 
     private fun updateLogStatus() {
-        val logFile = File(filesDir, "pangolin.log")
+        val logFile = AppFiles.logFile(this)
 
         if (logFile.exists() && logFile.length() > 0) {
             logStatusText.text = "Logs are saved automatically."
@@ -121,7 +122,7 @@ class LogsActivity : AppCompatActivity() {
     
     private fun downloadSingleLogFile() {
         try {
-            val logFile = File(filesDir, "pangolin.log")
+            val logFile = AppFiles.logFile(this)
             
             if (!logFile.exists() || logFile.length() == 0L) {
                 Log.w(tag, "Log file does not exist or is empty")
@@ -154,21 +155,21 @@ class LogsActivity : AppCompatActivity() {
     private fun downloadAllLogsAsZip() {
         try {
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-            val zipFile = File(cacheDir, "pangolin_logs_$timestamp.zip")
+            val zipFile = File(cacheDir, "${AppFiles.LOG_ZIP_PREFIX}$timestamp.zip")
             
             // Create ZIP file with all logs
             ZipOutputStream(FileOutputStream(zipFile)).use { zipOut ->
                 // Add main log file
-                val mainLog = File(filesDir, "pangolin.log")
+                val mainLog = AppFiles.logFile(this)
                 if (mainLog.exists()) {
-                    addFileToZip(zipOut, mainLog, "pangolin.log")
+                    addFileToZip(zipOut, mainLog, AppFiles.LOG_FILE)
                 }
                 
                 // Add backup logs
-                for (i in 1..3) {
-                    val backupLog = File(filesDir, "pangolin.log.$i")
+                for (i in 1..AppFiles.LOG_BACKUPS) {
+                    val backupLog = AppFiles.logBackup(this, i)
                     if (backupLog.exists()) {
-                        addFileToZip(zipOut, backupLog, "pangolin.log.$i")
+                        addFileToZip(zipOut, backupLog, backupLog.name)
                     }
                 }
             }
@@ -212,8 +213,8 @@ class LogsActivity : AppCompatActivity() {
     
     private fun getBackupLogCount(): Int {
         var count = 0
-        for (i in 1..3) {
-            val backupFile = File(filesDir, "pangolin.log.$i")
+        for (i in 1..AppFiles.LOG_BACKUPS) {
+            val backupFile = AppFiles.logBackup(this, i)
             if (backupFile.exists()) {
                 count++
             }
@@ -225,14 +226,14 @@ class LogsActivity : AppCompatActivity() {
         var totalSize = 0L
         
         // Main log
-        val mainLog = File(filesDir, "pangolin.log")
+        val mainLog = AppFiles.logFile(this)
         if (mainLog.exists()) {
             totalSize += mainLog.length()
         }
         
         // Backup logs
-        for (i in 1..3) {
-            val backupLog = File(filesDir, "pangolin.log.$i")
+        for (i in 1..AppFiles.LOG_BACKUPS) {
+            val backupLog = AppFiles.logBackup(this, i)
             if (backupLog.exists()) {
                 totalSize += backupLog.length()
             }

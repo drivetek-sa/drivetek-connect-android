@@ -16,14 +16,14 @@ data class Config(
     val exitNodeTakesPrecedence: Boolean? = null,
     // FQDN wildcard patterns the DNS proxy resolves; other names go to the system's DNS. Empty
     // matches everything. No Settings screen sets it: it comes from the server or the org's
-    // section of pangolin.json, as on the other clients.
+    // section of drivetek-connect.json, as on the other clients.
     val matchDomains: List<String>? = null,
     // Package names of apps whose traffic bypasses the VPN (in-app exclusion list)
     val excludedApplications: Set<String> = emptySet()
 )
 
 /**
- * The `orgs` section of pangolin.json: the settings of [Config] that can be set per org, plus
+ * The `orgs` section of drivetek-connect.json: the settings of [Config] that can be set per org, plus
  * [exitNodeResourceId]. An exit node only means something within one org, so it has no global
  * equivalent.
  */
@@ -57,7 +57,7 @@ data class OrgConfig(
     )
 }
 
-/** Global settings live in SharedPreferences, so pangolin.json only holds the org section. */
+/** Global settings live in SharedPreferences, so drivetek-connect.json only holds the org section. */
 @Serializable
 data class OrgConfigFile(
     val orgs: Map<String, OrgConfig> = emptyMap()
@@ -103,7 +103,7 @@ data class ActiveOrg(
 
 /**
  * Resolves the settings for an org. Precedence: what the server manages, then the org's section
- * of pangolin.json, then the global settings.
+ * of drivetek-connect.json, then the global settings.
  */
 fun effectiveConfig(global: Config, org: OrgConfig?, server: ClientSettings?): Config {
     val managesDns = server?.managesUpstreamDns == true
@@ -120,7 +120,7 @@ fun effectiveConfig(global: Config, org: OrgConfig?, server: ClientSettings?): C
 
 /**
  * Picks the exit node for an org: one the server locks always wins; next the user's own
- * selection, then the org's section of pangolin.json, and last the server's default.
+ * selection, then the org's section of drivetek-connect.json, and last the server's default.
  */
 fun effectiveExitNode(server: ClientSettings?, saved: Int?, org: OrgConfig?): Int? {
     return server?.lockedExitNode ?: saved ?: org?.exitNodeResourceId ?: server?.exitNodeSiteResourceId

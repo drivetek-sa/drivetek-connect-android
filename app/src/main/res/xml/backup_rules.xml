@@ -9,10 +9,10 @@
 <full-backup-content>
     <!-- Exclude encrypted SharedPreferences files -->
     <!-- These cannot be restored because the Android Keystore master key is not backed up -->
-    <exclude domain="sharedpref" path="pangolin_secrets.xml"/>
+    <exclude domain="sharedpref" path="drivetek_connect_secrets.xml"/>
     <exclude domain="sharedpref" path="__androidx_security_crypto_encrypted_prefs_key_keyset__.xml"/>
     <exclude domain="sharedpref" path="__androidx_security_crypto_encrypted_prefs_value_keyset__.xml"/>
     
     <!-- Exclude account store since it references secrets that won't be restored -->
-    <exclude domain="file" path="Pangolin/accounts.json"/>
+    <exclude domain="file" path="drivetek-connect/accounts.json"/>
 </full-backup-content>

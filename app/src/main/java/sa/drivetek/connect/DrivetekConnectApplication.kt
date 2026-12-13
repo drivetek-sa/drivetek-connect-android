@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import androidx.preference.PreferenceManager
 import sa.drivetek.connect.util.CrashHandler
+import sa.drivetek.connect.util.NameMigration
 import sa.drivetek.connect.util.SocketManager
 import sa.drivetek.connect.util.StandbyDetector
 
@@ -30,6 +31,10 @@ class DrivetekConnectApplication : Application(), StandbyDetector.StandbyListene
         CrashHandler.initialize(this)
         
         Log.d(tag, "Drivetek Connect starting")
+
+        // Before anything reads accounts, settings or secrets: move what 1.3 and earlier kept
+        // under upstream's names.
+        NameMigration.run(this)
 
         // Persist the Settings screen's defaults before anything reads them. Otherwise a
         // setting the user never opened Settings for is read with the code's fallback,

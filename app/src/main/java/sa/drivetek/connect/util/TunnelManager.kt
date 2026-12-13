@@ -33,7 +33,6 @@ import sa.drivetek.connect.PacketTunnel.InitConfig
 import sa.drivetek.connect.PacketTunnel.Tunnel
 import sa.drivetek.connect.PacketTunnel.TunnelConfig
 import sa.drivetek.connect.tile.DrivetekConnectTileService
-import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -336,9 +335,9 @@ class TunnelManager private constructor(
                     .setAgent("Drivetek Connect Android")
                     // The server is sent the upstream version, which its version checks know.
                     .setVersion(sa.drivetek.connect.BuildConfig.UPSTREAM_VERSION)
-                    .setSocketPath(File(context.filesDir, "pangolin.sock").absolutePath)
+                    .setSocketPath(AppFiles.socketFile(context).absolutePath)
                     // Always collected, as on the other clients. Go rotates it at 10 MB, keeping 3 backups.
-                    .setLogFilePath(File(context.filesDir, "pangolin.log").absolutePath)
+                    .setLogFilePath(AppFiles.logFile(context).absolutePath)
 
                 val initConfig = initConfigBuilder.build()
 

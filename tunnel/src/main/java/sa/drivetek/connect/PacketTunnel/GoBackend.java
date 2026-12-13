@@ -760,7 +760,7 @@ public final class GoBackend implements Backend {
      */
     public static class VpnService extends android.net.VpnService {
         private static final String TAG = "VpnService/PowerState";
-        private static final String NOTIFICATION_CHANNEL_ID = "pangolin_vpn";
+        private static final String NOTIFICATION_CHANNEL_ID = "drivetek_connect_vpn";
         private static final int NOTIFICATION_ID = 1001;
         @Nullable private volatile GoBackend owner;
         @Nullable private PowerManager powerManager;
