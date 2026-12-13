@@ -15,8 +15,8 @@ android {
         applicationId = "sa.drivetek.connect"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3501
-        versionName = "0.12.0-dtc.1"
+        versionCode = 3502
+        versionName = "0.12.0-dtc.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
