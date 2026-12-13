@@ -1,5 +1,12 @@
 import java.util.Properties
 
+// Drivetek Connect versions: one Drivetek number shared by all the apps (desktop, macOS, iOS,
+// Android), released together, plus the upstream Pangolin Android release this branch is
+// rebased on. Shown as "1.0 - 0.12.0"; the server sees the upstream version, as from the stock
+// client. Version code: major × 10000 + minor × 100 (+ 1, 2… for extra test builds).
+val drivetekVersion = "1.0"
+val upstreamVersion = "0.12.0"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -15,8 +22,9 @@ android {
         applicationId = "sa.drivetek.connect"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3502
-        versionName = "0.12.0-dtc.2"
+        versionCode = 10000
+        versionName = drivetekVersion
+        buildConfigField("String", "UPSTREAM_VERSION", "\"$upstreamVersion\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -59,6 +67,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        buildConfig = true
     }
 }
 

@@ -22,8 +22,9 @@ class AboutActivity : BaseNavigationActivity() {
         // Set version info
         try {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
+            // The Drivetek version, then the upstream release it's built on.
             val version = pInfo.versionName
-            binding.content.tvVersion.text = "Version $version"
+            binding.content.tvVersion.text = "Version $version - ${BuildConfig.UPSTREAM_VERSION}"
         } catch (e: Exception) {
             binding.content.tvVersion.text = "Version 1.0.0"
         }

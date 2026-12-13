@@ -164,9 +164,8 @@ class PangolinRuntime(private val context: Context) {
     )
     val apiClient = APIClient(
         "https://app.pangolin.net",
-        versionName = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "unknown",
+        // The server sees the upstream version, as from the stock client.
+        versionName = BuildConfig.UPSTREAM_VERSION,
     )
     val authManager = AuthManager(
         context = context,

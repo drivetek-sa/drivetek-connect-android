@@ -12,8 +12,13 @@ upstream; `main` follows upstream.
 - Name "Drivetek Connect", Drivetek "D" launcher and tile icons, the
   "DRIVETEK." wordmark, and the teal `#00B8A9` / navy `#0A1F44` colours from
   drivetek.sa.
-- Version code `upstream × 100 + n` (0.11.0 / 34 → `3401`), name
-  `<upstream>-dtc.<n>`.
+- Version: the Drivetek number all the apps share and release together
+  (`1.0`, `1.1`…), shown with the upstream release this branch is rebased on
+  ("1.0 - 0.12.0"). Both are at the top of `app/build.gradle.kts`; the server
+  sees only the upstream version, as from the stock client. Version code
+  `major × 10000 + minor × 100` (1.0 → `10000`; extra test builds add 1, 2…).
+  Until 13 Dec 2026 versions were `<upstream>-dtc.<n>` (code
+  `upstream × 100 + n`, last `0.12.0-dtc.2` / 3502).
 - Release signing from `~/.config/drivetek-connect/keystore.properties`
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), or another path
   given as `-PdrivetekKeystoreProperties=…`. Without it the release APK is
@@ -80,5 +85,6 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 git fetch upstream
 git checkout main && git merge --ff-only upstream/main && git push origin main
 git checkout drivetek && git rebase main
-# bump versionCode/versionName, build, tag v<upstream>-dtc.<n>, release the APK
+# set upstreamVersion in app/build.gradle.kts; drivetekVersion moves with the
+# next release of all the apps; build, tag dtc-android-<version>, release the APK
 ```

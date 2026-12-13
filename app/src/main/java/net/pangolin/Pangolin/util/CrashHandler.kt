@@ -94,7 +94,7 @@ class CrashHandler private constructor(
             val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
             sb.appendLine("App Information:")
             sb.appendLine("  Package: ${context.packageName}")
-            sb.appendLine("  Version: ${packageInfo.versionName} (${packageInfo.versionCode})")
+            sb.appendLine("  Version: ${packageInfo.versionName} (${packageInfo.versionCode}) - ${net.pangolin.Pangolin.BuildConfig.UPSTREAM_VERSION}")
             sb.appendLine()
         } catch (e: Exception) {
             Log.w(TAG, "Could not get package info", e)

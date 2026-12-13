@@ -334,7 +334,8 @@ class TunnelManager private constructor(
                     .setEnableAPI(true)
                     .setLogLevel("debug")
                     .setAgent("Pangolin Android")
-                    .setVersion(context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown")
+                    // The server sees the upstream version, as from the stock client.
+                    .setVersion(net.pangolin.Pangolin.BuildConfig.UPSTREAM_VERSION)
                     .setSocketPath(File(context.filesDir, "pangolin.sock").absolutePath)
                     // Always collected, as on the other clients. Go rotates it at 10 MB, keeping 3 backups.
                     .setLogFilePath(File(context.filesDir, "pangolin.log").absolutePath)

@@ -86,12 +86,8 @@ class SignInCodeActivity : AppCompatActivity() {
             Log.i(tag, "Auto-start flow detected - will include username in device auth URL")
         }
 
-        // Get version name
-        val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName
-        } catch (e: Exception) {
-            "1.0.0"
-        }
+        // The server sees the upstream version, as from the stock client.
+        val versionName = BuildConfig.UPSTREAM_VERSION
 
         // Keep the sign-in API client isolated for its target hostname, but share the
         // process-wide persisted managers and Android Always-On tunnel authority.
