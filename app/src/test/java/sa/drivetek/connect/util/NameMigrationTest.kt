@@ -25,7 +25,7 @@ class NameMigrationTest {
     private fun write(dir: File, path: String, text: String) =
         File(dir, path).apply { parentFile?.mkdirs(); writeText(text) }
 
-    /** What 1.3 leaves behind. */
+    /** What 1.4 leaves behind. */
     private fun legacyInstall() {
         write(files, "Pangolin/accounts.json", "accounts")
         write(files, "Pangolin/pangolin.json", "orgs")

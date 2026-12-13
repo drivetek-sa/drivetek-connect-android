@@ -32,7 +32,7 @@ class DrivetekConnectApplication : Application(), StandbyDetector.StandbyListene
         
         Log.d(tag, "Drivetek Connect starting")
 
-        // Before anything reads accounts, settings or secrets: move what 1.3 and earlier kept
+        // Before anything reads accounts, settings or secrets: move what 1.4 and earlier kept
         // under upstream's names.
         NameMigration.run(this)
 

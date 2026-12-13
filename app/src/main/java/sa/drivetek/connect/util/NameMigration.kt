@@ -11,7 +11,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Moves what Drivetek Connect 1.3 and earlier kept under upstream's names to the names in
+ * Moves what Drivetek Connect 1.4 and earlier kept under upstream's names to the names in
  * [AppFiles], so an upgraded install keeps its accounts, session, settings and logs:
  *
  * - `files/Pangolin/` (accounts.json, pangolin.json) → `files/drivetek-connect/` (accounts.json,
@@ -32,7 +32,7 @@ import java.util.Locale
 object NameMigration {
     private const val TAG = "NameMigration"
 
-    // The names used up to 1.3, here only so their data can be moved.
+    // The names used up to 1.4, here only so their data can be moved.
     internal const val LEGACY_DATA_DIR = "Pangolin"
     internal const val LEGACY_ORG_CONFIG_FILE = "pangolin.json"
     internal const val LEGACY_LOG_FILE = "pangolin.log"

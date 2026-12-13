@@ -9,7 +9,7 @@ follows upstream.
 ## What differs from upstream
 
 - Application ID `sa.drivetek.connect`, so it installs beside the official app.
-  Since 1.4 no upstream name is left: the Gradle namespace and Kotlin packages
+  Since 1.5 no upstream name is left: the Gradle namespace and Kotlin packages
   are `sa.drivetek.connect` (the tunnel module `sa.drivetek.connect.PacketTunnel`),
   classes `DrivetekConnect…`, resources `drivetek_…`, the Go library
   `libdrivetek-connect-go`, as `../NAMING.md` in the umbrella repository sets
@@ -45,13 +45,13 @@ follows upstream.
 - Copy SSH Command copies `drivetek-connect ssh …`, the command of the
   Drivetek Connect CLI.
 
-## Upgrading from 1.3
+## Upgrading from 1.4 and earlier
 
-1.4 renamed everything stored on the phone. `util/NameMigration.kt` moves it
+1.5 renamed everything stored on the phone. `util/NameMigration.kt` moves it
 at the first start, before anything reads it, and logs each move to logcat and
 the app log:
 
-| 1.3 | 1.4 |
+| 1.4 and earlier | 1.5 |
 |---|---|
 | `files/Pangolin/accounts.json` | `files/drivetek-connect/accounts.json` |
 | `files/Pangolin/pangolin.json` | `files/drivetek-connect/drivetek-connect.json` |
@@ -66,9 +66,9 @@ both names exist the new one wins. The Keystore master key is androidx's
 default alias and stays. General settings live in the package-named default
 preferences and need no move. Accounts, sessions and settings carry over.
 
-What a 1.3 user notices: a quick-settings tile added under 1.3 disappears (its
+What a 1.4 user notices: a quick-settings tile added under 1.4 disappears (its
 service class was renamed) and has to be added again; the VPN notification's
-channel settings start over; a share-sheet "Drop" target pinned under 1.3 may
+channel settings start over; a share-sheet "Drop" target pinned under 1.4 may
 need pinning again; launchers that keep the old activity name may drop the
 home-screen icon. Always-On VPN, VPN permission and the battery-optimization
 exemption belong to the package and stay. The app has no boot receiver,
