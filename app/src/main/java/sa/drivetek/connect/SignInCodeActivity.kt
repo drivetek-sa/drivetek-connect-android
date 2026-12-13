@@ -87,7 +87,7 @@ class SignInCodeActivity : AppCompatActivity() {
             Log.i(tag, "Auto-start flow detected - will include username in device auth URL")
         }
 
-        // The server sees the upstream version, as from the stock client.
+        // The server is sent the upstream version, which its version checks know.
         val versionName = BuildConfig.UPSTREAM_VERSION
 
         // Keep the sign-in API client isolated for its target hostname, but share the
@@ -195,7 +195,7 @@ class SignInCodeActivity : AppCompatActivity() {
         }
 
         // Check if this is a deep link callback
-        if (intent?.data?.scheme == "pangolin") {
+        if (isSignInCallback(intent?.data)) {
             handleDeepLinkCallback()
         } else {
             // Check if we should auto-start (from re-authentication flow)
@@ -359,12 +359,19 @@ class SignInCodeActivity : AppCompatActivity() {
         
         // Handle deep link callback from browser
         intent?.data?.let { uri ->
-            if (uri.scheme == "pangolin") {
+            if (isSignInCallback(uri)) {
                 Log.i(tag, "Received deep link callback via onNewIntent: $uri")
                 handleDeepLinkCallback()
             }
         }
     }
+
+    /**
+     * Our own drivetek-connect:// scheme, or pangolin://, which the stock server's device-login
+     * success page opens. Nothing of ours links to pangolin://.
+     */
+    private fun isSignInCallback(uri: Uri?): Boolean =
+        uri?.scheme == "drivetek-connect" || uri?.scheme == "pangolin"
 
     private fun startDeviceAuth() {
         lifecycleScope.launch {
@@ -372,7 +379,7 @@ class SignInCodeActivity : AppCompatActivity() {
                 Log.i(tag, "Starting device auth flow with hostname: $hostname")
                 // This will generate the code and set up initial state
                 val deviceName = android.os.Build.MODEL
-                val appName = "Pangolin Android"
+                val appName = "Drivetek Connect Android Client"
                 
                 val startResponse = apiClient.startDeviceAuth(appName, deviceName, hostname)
                 expiresInSeconds = startResponse.expiresInSeconds

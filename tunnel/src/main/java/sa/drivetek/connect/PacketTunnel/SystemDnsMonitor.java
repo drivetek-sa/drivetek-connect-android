@@ -86,7 +86,7 @@ public class SystemDnsMonitor {
      * Returns the hostname configured for Android's Private DNS when it is in strict
      * ("Private DNS provider hostname") mode, or null otherwise. In strict mode Android
      * sends every lookup to that provider over DNS-over-TLS, including lookups on the VPN
-     * network, so olm's DNS proxy never sees them and Pangolin aliases cannot resolve.
+     * network, so olm's DNS proxy never sees them and resource aliases cannot resolve.
      */
     @Nullable
     public String getStrictPrivateDnsServerName() {

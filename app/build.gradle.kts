@@ -1,9 +1,10 @@
 import java.util.Properties
 
 // Drivetek Connect versions: one Drivetek number shared by all the apps (desktop, macOS, iOS,
-// Android), released together, plus the upstream Pangolin Android release this branch is
-// rebased on. Shown as "1.0 - 0.12.0"; the server sees the upstream version, as from the stock
-// client. Version code: major × 10000 + minor × 100 (+ 1, 2… for extra test builds).
+// Android), released together, plus the upstream Android client release (fosrl/android) this
+// branch is rebased on. Shown as "1.0 - 0.12.0"; the server is sent the upstream version, which
+// its version checks know. Version code: major × 10000 + minor × 100 (+ 1, 2… for extra test
+// builds).
 val drivetekVersion = "1.4"
 val upstreamVersion = "0.12.0"
 

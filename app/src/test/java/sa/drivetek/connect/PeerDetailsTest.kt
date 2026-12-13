@@ -78,10 +78,10 @@ class PeerDetailsTest {
     }
 
     @Test
-    fun pangolinServerRowHasNoConnectionOrGateway() {
+    fun serverRowHasNoConnectionOrGateway() {
         val s = status(exitNode = ExitNode(connected = true, endpoint = "1.2.3.4:51820"))
         val d = peerDetails(s, SERVER_PEER_KEY)!!
-        assertEquals("Pangolin Server", d.name)
+        assertEquals("Server", d.name)
         assertTrue(d.connected)
         assertNull(d.connection)
         assertNull(d.gateway)

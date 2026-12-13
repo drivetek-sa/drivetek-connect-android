@@ -62,7 +62,7 @@ class APIClient(
     private val tag = "APIClient"
     private val sessionCookieName = "p_session_token"
     private val csrfTokenValue = "x-csrf-protection"
-    private val agentName = "pangolin-android-${versionName ?: "1.0.0"}"
+    private val agentName = "drivetek-connect-android-${versionName ?: "1.0.0"}"
 
     private val json = Json { ignoreUnknownKeys = true }
     private val client = OkHttpClient.Builder()

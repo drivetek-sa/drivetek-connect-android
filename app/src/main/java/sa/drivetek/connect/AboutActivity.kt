@@ -35,19 +35,7 @@ class AboutActivity : BaseNavigationActivity() {
 
         // Click listeners for links
         binding.content.tvDocs.setOnClickListener {
-            openUrl("https://docs.pangolin.net")
-        }
-
-        binding.content.tvHowItWorks.setOnClickListener {
-            openUrl("https://docs.pangolin.net/about/how-pangolin-works")
-        }
-
-        binding.content.tvTos.setOnClickListener {
-            openUrl("https://pangolin.net/tos")
-        }
-
-        binding.content.tvPrivacy.setOnClickListener {
-            openUrl("https://pangolin.net/privacy")
+            openUrl(getString(R.string.docs_url))
         }
 
         // Logs open on top of About, which Back returns to.

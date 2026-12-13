@@ -6,7 +6,7 @@ internal object ExcludedApplications {
     const val PREF_KEY = "excludedApplications"
 
     /**
-     * Packages to pass to VpnService.Builder.addDisallowedApplication(). Pangolin is never
+     * Packages to pass to VpnService.Builder.addDisallowedApplication(). This app is never
      * excluded, so the app's API traffic keeps following the tunnel.
      */
     fun forConfig(config: Config, ownPackage: String): List<String> =

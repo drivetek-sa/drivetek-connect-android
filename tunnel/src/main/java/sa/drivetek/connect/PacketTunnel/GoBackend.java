@@ -314,7 +314,7 @@ public final class GoBackend implements Backend {
     /**
      * Returns the Private DNS hostname when Android's Private DNS is in strict mode, or null.
      * Strict Private DNS sends all lookups (including on the VPN network) to that provider
-     * over TLS, bypassing the tunnel's DNS server, so Pangolin aliases cannot resolve.
+     * over TLS, bypassing the tunnel's DNS server, so resource aliases cannot resolve.
      */
     @Nullable
     public String getStrictPrivateDnsServerName() {

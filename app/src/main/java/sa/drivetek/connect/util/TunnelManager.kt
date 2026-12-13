@@ -333,8 +333,8 @@ class TunnelManager private constructor(
                 val initConfigBuilder = InitConfig.Builder()
                     .setEnableAPI(true)
                     .setLogLevel("debug")
-                    .setAgent("Pangolin Android")
-                    // The server sees the upstream version, as from the stock client.
+                    .setAgent("Drivetek Connect Android")
+                    // The server is sent the upstream version, which its version checks know.
                     .setVersion(sa.drivetek.connect.BuildConfig.UPSTREAM_VERSION)
                     .setSocketPath(File(context.filesDir, "pangolin.sock").absolutePath)
                     // Always collected, as on the other clients. Go rotates it at 10 MB, keeping 3 backups.
@@ -714,7 +714,7 @@ class TunnelManager private constructor(
      */
     private fun createTunnel(): Tunnel {
         return object : Tunnel {
-            override fun getName(): String = "pangolin"
+            override fun getName(): String = "Drivetek Connect"
 
             override fun onStateChange(newState: Tunnel.State) {
                 Log.d(tag, "Tunnel state changed to: $newState")

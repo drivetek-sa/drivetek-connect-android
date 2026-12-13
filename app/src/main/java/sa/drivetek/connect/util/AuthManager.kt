@@ -204,7 +204,7 @@ class AuthManager(
             Log.i(tag, "Starting device authentication with hostname: $hostname")
 
             val deviceName = android.os.Build.MODEL
-            val appName = "Pangolin Android"
+            val appName = "Drivetek Connect Android Client"
 
             val startResponse = apiClient.startDeviceAuth(appName, deviceName, hostnameOverride)
 

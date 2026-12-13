@@ -36,10 +36,10 @@ class LauncherResourceTest {
     @Test
     fun sshCommandPrefersAliasAndHonorsPushMode() {
         assertNull(resource(mode = "host").sshCommand)
-        assertEquals("pangolin ssh user@db", resource(mode = "ssh").sshCommand)
-        assertEquals("pangolin ssh user@db.internal", resource(mode = "ssh", alias = " db.internal ").sshCommand)
-        assertEquals("pangolin ssh user@db", resource(mode = "ssh", alias = "  ").sshCommand)
-        assertEquals("pangolin ssh db", resource(mode = "ssh", pamMode = "push").sshCommand)
+        assertEquals("drivetek-connect ssh user@db", resource(mode = "ssh").sshCommand)
+        assertEquals("drivetek-connect ssh user@db.internal", resource(mode = "ssh", alias = " db.internal ").sshCommand)
+        assertEquals("drivetek-connect ssh user@db", resource(mode = "ssh", alias = "  ").sshCommand)
+        assertEquals("drivetek-connect ssh db", resource(mode = "ssh", pamMode = "push").sshCommand)
     }
 
     @Test

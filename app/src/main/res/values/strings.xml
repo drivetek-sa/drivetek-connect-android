@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Drivetek Connect</string>
+    <string name="docs_url" translatable="false">https://github.com/t1nk333r/drivetek-connect-android/blob/drivetek/DRIVETEK.md</string>
     <string name="permission_label">control Drivetek Connect tunnels</string>
     <string name="permission_description">control Drivetek Connect tunnels, enabling and disabling tunnels at will.</string>
     <string name="disable_always_on_before_disconnect">Disable Always-On VPN in Android settings before disconnecting.</string>
@@ -39,7 +40,7 @@
     <string name="resources_server_down_title">Server Unreachable</string>
     <string name="resources_server_down">Resources will load once the server can be reached.</string>
     <string name="resources_unsupported_title">Resources Unavailable</string>
-    <string name="resources_unsupported">This server can\'t list resources. Update Pangolin to use this.</string>
+    <string name="resources_unsupported">This server can\'t list resources. Update the server to use this.</string>
     <string name="resources_open_in_browser">Open in Browser</string>
     <string name="resources_copy_ssh">Copy SSH Command</string>
     <string name="resources_copy_address">Copy Address</string>
@@ -63,8 +64,6 @@
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     
-    <!-- Login -->
-    <string name="terms_and_privacy_text"><![CDATA[By continuing, you agree to our <a href="https://pangolin.net/tos">Terms of Service</a> and <a href="https://pangolin.net/privacy">Privacy Policy</a>.]]></string>
 
     <!-- Drop -->
     <string name="drop_title">Drop</string>

@@ -165,7 +165,7 @@ class DrivetekConnectRuntime(private val context: Context) {
     )
     val apiClient = APIClient(
         DrivetekServer.HOSTNAME,
-        // The server sees the upstream version, as from the stock client.
+        // The server is sent the upstream version, which its version checks know.
         versionName = BuildConfig.UPSTREAM_VERSION,
     )
     val authManager = AuthManager(

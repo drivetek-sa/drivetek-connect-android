@@ -6,14 +6,14 @@
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preference_widget_material_switch"
             android:key="overrideDns"
-            android:summary="When enabled, the client uses custom DNS servers to resolve internal resources and aliases. This overrides your system's default DNS settings. Queries that cannot be resolved as a Pangolin resource will be forwarded to your configured Upstream DNS Server."
+            android:summary="When enabled, the client uses custom DNS servers to resolve internal resources and aliases. This overrides your system's default DNS settings. Queries that cannot be resolved as a resource will be forwarded to your configured Upstream DNS Server."
             android:title="Enable Aliases (DNS Override)"
             android:defaultValue="true"
             app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat
             android:widgetLayout="@layout/preference_widget_material_switch"
             android:key="tunnelDns"
-            android:summary="When enabled, DNS queries are routed through the tunnel for remote resolution. To ensure queries are tunneled correctly, you must define the DNS server as a Pangolin resource and enter its address as an Upstream DNS Server."
+            android:summary="When enabled, DNS queries are routed through the tunnel for remote resolution. To ensure queries are tunneled correctly, you must define the DNS server as a resource and enter its address as an Upstream DNS Server."
             android:title="DNS Over Tunnel"
             app:iconSpaceReserved="false" />
         <EditTextPreference
@@ -39,19 +39,6 @@
             android:defaultValue="false"
             app:iconSpaceReserved="false" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        app:layout="@layout/preference_category_material_card">
-        <Preference
-            android:title="See docs for more info on these settings"
-            android:summary=""
-            android:layout="@layout/preference_link"
-            app:iconSpaceReserved="false">
-            <intent
-                android:action="android.intent.action.VIEW"
-                android:data="https://docs.pangolin.net/manage/clients/configure-client" />
-        </Preference>
     </PreferenceCategory>
 
 </PreferenceScreen>

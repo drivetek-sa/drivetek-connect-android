@@ -3,12 +3,12 @@ package sa.drivetek.connect.util
 import java.util.Calendar
 import java.util.TimeZone
 
-/** Key used for the synthetic "Pangolin Server" row in the peer details lookup. */
+/** Key used for the synthetic "Server" row in the peer details lookup. */
 const val SERVER_PEER_KEY = "__server__"
 
 /**
  * Everything the peer details dialog shows for one row of the Status screen.
- * [connection] and [gateway] are null for the Pangolin Server row, which has neither.
+ * [connection] and [gateway] are null for the Server row, which has neither.
  */
 data class PeerDetails(
     val name: String,
@@ -27,7 +27,7 @@ fun peerDetails(status: SocketStatusResponse, key: String): PeerDetails? {
     if (key == SERVER_PEER_KEY) {
         val exitNode = status.exitNode ?: return null
         return PeerDetails(
-            name = "Pangolin Server",
+            name = "Server",
             connected = exitNode.connected ?: false,
             connection = null,
             endpoint = exitNode.endpoint,

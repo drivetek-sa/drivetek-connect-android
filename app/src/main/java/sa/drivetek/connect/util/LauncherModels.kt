@@ -54,13 +54,13 @@ data class LauncherResource(
 
     /**
      * The command that opens an SSH session to this resource, as the web launcher shows it:
-     * `pangolin ssh [user@]<alias or identifier>`. Null unless it's an SSH resource.
+     * `drivetek-connect ssh [user@]<alias or identifier>` (the Drivetek Connect CLI). Null unless it's an SSH resource.
      */
     val sshCommand: String?
         get() {
             if (mode != "ssh") return null
             val target = alias?.trim()?.takeIf { it.isNotEmpty() } ?: niceId
-            return "pangolin ssh " + if (pamMode == "push") target else "user@$target"
+            return "drivetek-connect ssh " + if (pamMode == "push") target else "user@$target"
         }
 
     /** The address to show, or null when there's none. */

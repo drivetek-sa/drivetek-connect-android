@@ -92,13 +92,22 @@
                         android:textSize="16sp"
                         android:textColor="?attr/colorOnSurface" />
 
-                    <!-- Drivetek Connect is a rebranded build; AGPL-3.0 asks for a source link. -->
+                    <!-- AGPL-3.0: the attribution to upstream and a link to this fork's source. -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:autoLink="web"
-                        android:text="Drivetek Connect is a rebranded build of the Pangolin client, licensed under AGPL-3.0. Source: https://github.com/t1nk333r/drivetek-connect-android"
+                        android:text="Based on Pangolin by Fossorial, Inc., AGPL-3.0: https://github.com/fosrl/android"
+                        android:textSize="12sp"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:autoLink="web"
+                        android:text="Source: https://github.com/t1nk333r/drivetek-connect-android"
                         android:textSize="12sp"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -159,131 +168,6 @@
                         android:contentDescription="Navigate" />
                 </LinearLayout>
 
-                <!-- Divider -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="8dp"
-                    android:background="?android:attr/dividerHorizontal" />
-
-                <!-- How It Works Link -->
-                <LinearLayout
-                    android:id="@+id/tv_how_it_works"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="How Pangolin Works"
-                        android:textSize="16sp"
-                        android:textColor="@color/drivetek_primary" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_arrow_forward"
-                        android:tint="?attr/colorOnSurfaceVariant"
-                        android:contentDescription="Navigate" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Legal Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/card_background_light"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Legal"
-                    android:textSize="12sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:layout_marginBottom="12dp" />
-
-                <!-- Terms of Service Link -->
-                <LinearLayout
-                    android:id="@+id/tv_tos"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Terms of Service"
-                        android:textSize="16sp"
-                        android:textColor="@color/drivetek_primary" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_arrow_forward"
-                        android:tint="?attr/colorOnSurfaceVariant"
-                        android:contentDescription="Navigate" />
-                </LinearLayout>
-
-                <!-- Divider -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="8dp"
-                    android:background="?android:attr/dividerHorizontal" />
-
-                <!-- Privacy Policy Link -->
-                <LinearLayout
-                    android:id="@+id/tv_privacy"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Privacy Policy"
-                        android:textSize="16sp"
-                        android:textColor="@color/drivetek_primary" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:src="@drawable/ic_arrow_forward"
-                        android:tint="?attr/colorOnSurfaceVariant"
-                        android:contentDescription="Navigate" />
-                </LinearLayout>
 
             </LinearLayout>
 

@@ -223,8 +223,8 @@ class StatusFormattedFragment : Fragment() {
 
     /**
      * Update the peers section with peer cards. The exit node (the client's own
-     * connection to the Pangolin server, used for site resources hosted on the exit
-     * node) is shown first as a "Pangolin Server" card, pinned above the regular peers.
+     * connection to the server, used for site resources hosted on the exit
+     * node) is shown first as a "Server" card, pinned above the regular peers.
      */
     private fun updatePeers(status: SocketStatusResponse) {
         peersContainer?.removeAllViews()
@@ -239,7 +239,7 @@ class StatusFormattedFragment : Fragment() {
 
         status.exitNode?.let { exitNode ->
             val exitNodeCard = createPeerCard(
-                SERVER_PEER_KEY, "Pangolin Server", exitNode.endpoint, exitNode.connected ?: false
+                SERVER_PEER_KEY, "Server", exitNode.endpoint, exitNode.connected ?: false
             )
             peersContainer?.addView(exitNodeCard)
         }
@@ -298,7 +298,7 @@ class StatusFormattedFragment : Fragment() {
     }
 
     /**
-     * Show the details of a peer (or the Pangolin Server row) in a dialog. It follows live status
+     * Show the details of a peer (or the Server row) in a dialog. It follows live status
      * updates while open, like the Windows app's site sheet.
      */
     private fun showPeerDetails(key: String) {

@@ -258,13 +258,8 @@ class MainActivity : BaseNavigationActivity() {
             }
         }
 
-        contentBinding.linkHowPangolinWorks.setOnClickListener {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://docs.pangolin.net/about/how-pangolin-works"))
-            startActivity(intent)
-        }
-
         contentBinding.linkDocumentation.setOnClickListener {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://docs.pangolin.net/"))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.docs_url)))
             startActivity(intent)
         }
 

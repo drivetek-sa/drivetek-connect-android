@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 
 /**
  * A Drop server: dufs serving one inbox folder per device, published as an org's private
- * Pangolin resource named "drop". A device sends a file to another device's inbox, and each
+ * resource named "drop". A device sends a file to another device's inbox, and each
  * device collects its own inbox. The protocol matches pgdrop and the desktop and Apple apps, so
  * they all interoperate:
  *
@@ -32,7 +32,7 @@ import kotlin.concurrent.thread
  * - send: PUT to a hidden `.part` of its own, then MOVE it to a free name (never overwrite).
  * - receive: see [collect]; [wait] tells when there is something to collect.
  *
- * The server has no login of its own: only connected Pangolin clients reach it. Every call
+ * The server has no login of its own: only connected clients reach it. Every call
  * blocks; run them off the main thread. [cancel] ends the calls in flight.
  */
 class DropClient(base: String, http: OkHttpClient = defaultHttp) {
