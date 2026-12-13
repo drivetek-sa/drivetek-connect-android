@@ -1,21 +1,28 @@
 # Drivetek Connect
 
-A rebranded build of the [Pangolin Android client](https://github.com/fosrl/android)
-(AGPL-3.0, © Fossorial, Inc.) for Drivetek's self-hosted Pangolin at
-`p.aloqaili.xyz`. The `drivetek` branch carries the rebrand on top of
-upstream; `main` follows upstream.
+Drivetek's Android client for its self-hosted server at `p.aloqaili.xyz`, a
+fork of [fosrl/android](https://github.com/fosrl/android) (AGPL-3.0,
+© Fossorial, Inc.); the README and About screen carry the attribution. The
+`drivetek` branch carries Drivetek's changes on top of upstream; `main`
+follows upstream.
 
 ## What differs from upstream
 
 - Application ID `sa.drivetek.connect`, so it installs beside the official app.
-  The Kotlin namespace stays `net.pangolin.Pangolin` to keep merges small.
+  Since 1.4 no upstream name is left: the Gradle namespace and Kotlin packages
+  are `sa.drivetek.connect` (the tunnel module `sa.drivetek.connect.PacketTunnel`),
+  classes `DrivetekConnect…`, resources `drivetek_…`, the Go library
+  `libdrivetek-connect-go`, as `../NAMING.md` in the umbrella repository sets
+  out. Upstream rebases conflict more for it.
 - Name "Drivetek Connect", Drivetek "D" launcher and tile icons, the
-  "DRIVETEK." wordmark, and the teal `#00B8A9` / navy `#0A1F44` colours from
-  drivetek.sa.
+  "DRIVETEK." wordmark, and the teal `#00B8A9` / navy `#0A1F44` colors from
+  drivetek.sa. Upstream's documentation, terms and privacy links are gone;
+  Documentation opens this file, and About keeps the attribution with a link
+  to upstream and to this fork's source.
 - Version: the Drivetek number all the apps share and release together
   (`1.0`, `1.1`…), shown with the upstream release this branch is rebased on
   ("1.0 - 0.12.0"). Both are at the top of `app/build.gradle.kts`; the server
-  sees only the upstream version, as from the stock client. Version code
+  is sent only the upstream version, which its version checks know. Version code
   `major × 10000 + minor × 100` (1.0 → `10000`; extra test builds add 1, 2…).
   Until 13 Dec 2026 versions were `<upstream>-dtc.<n>` (code
   `upstream × 100 + n`, last `0.12.0-dtc.2` / 3502).
@@ -24,20 +31,53 @@ upstream; `main` follows upstream.
   given as `-PdrivetekKeystoreProperties=…`. Without it the release APK is
   unsigned, as upstream. The key is not in this repository.
 - The built-in server is Drivetek's, `https://p.aloqaili.xyz`
-  (`util/DrivetekServer.kt`), in place of Pangolin Cloud. Sign-in offers
-  "Drivetek" or "Self-hosted" with a URL; Pangolin Cloud is gone from the
-  choices but can still be typed as a URL. `DrivetekServer.isDefault` also
-  accepts the server's earlier name, `pangolin.aloqaili.xyz`, whose API still
-  answers.
+  (`util/DrivetekServer.kt`), in place of upstream's hosted service. Sign-in
+  offers "Drivetek" or "Self-hosted" with a URL.
+- What the server sees: the agent "Drivetek Connect Android", the
+  device-login application name "Drivetek Connect Android Client" and the user
+  agent `drivetek-connect-android-<upstream version>`. The server only stores
+  and shows these; its dashboard's Agent filter knows only upstream's names.
+  Wire names the stock server defines (API paths, JSON fields, the
+  `p_session_token` cookie) are unchanged.
+- The app registers `drivetek-connect://` and also handles `pangolin://`,
+  because the stock server's device-login success page opens that to return
+  to the app. Nothing of ours links to it.
+- Copy SSH Command copies `drivetek-connect ssh …`, the command of the
+  Drivetek Connect CLI.
 
-The device-auth app name sent to the server ("Pangolin Android"), the
-`pangolin://` sign-in scheme and on-device storage paths are unchanged, so the
-server treats it as the stock client.
+## Upgrading from 1.3
+
+1.4 renamed everything stored on the phone. `util/NameMigration.kt` moves it
+at the first start, before anything reads it, and logs each move to logcat and
+the app log:
+
+| 1.3 | 1.4 |
+|---|---|
+| `files/Pangolin/accounts.json` | `files/drivetek-connect/accounts.json` |
+| `files/Pangolin/pangolin.json` | `files/drivetek-connect/drivetek-connect.json` |
+| `files/pangolin.log`, `.1`–`.3` | `files/drivetek-connect.log`, `.1`–`.3` |
+| `files/pangolin.sock` | `files/drivetek-connect.sock` (old one deleted) |
+| encrypted prefs `pangolin_secrets` | `drivetek_connect_secrets`, re-encrypted entry by entry |
+| notification channel `pangolin_vpn` | `drivetek_connect_vpn` (old one deleted) |
+
+Each step acts only while the old name exists and deletes it once the data is
+safe under the new one; a failed step runs again at the next start, and where
+both names exist the new one wins. The Keystore master key is androidx's
+default alias and stays. General settings live in the package-named default
+preferences and need no move. Accounts, sessions and settings carry over.
+
+What a 1.3 user notices: a quick-settings tile added under 1.3 disappears (its
+service class was renamed) and has to be added again; the VPN notification's
+channel settings start over; a share-sheet "Drop" target pinned under 1.3 may
+need pinning again; launchers that keep the old activity name may drop the
+home-screen icon. Always-On VPN, VPN permission and the battery-optimization
+exemption belong to the package and stay. The app has no boot receiver,
+widgets or app shortcuts.
 
 ## Drop
 
 A Taildrop stand-in, as in the desktop and Apple apps (code in
-`app/src/main/java/net/pangolin/Pangolin/drop/`). Files wait on a small inbox
+`app/src/main/java/sa/drivetek/connect/drop/`). Files wait on a small inbox
 server until the receiving device collects them: dufs with one folder per
 device, published as an org's **private resource named `drop`**. The app looks
 for that resource in the current org with the launcher API and uses its
@@ -53,7 +93,7 @@ apps and the `pgdrop` command interoperate.
   notification says when they're sent or why not.
 - **Receive:** while signed in, connected and Drop is on, the app checks this
   device's inbox every 3 s with the app open and every 30 s in the background
-  (where it also asks the Pangolin API about a missing drop resource only every
+  (where it also asks the server's API about a missing drop resource only every
   30 minutes, and refreshes the device list only when it's empty).
   A file is collected once the server's upload list shows it complete (or
   after 30 s unchanged, by the server's clock), checked against the server's
@@ -70,7 +110,7 @@ apps and the `pgdrop` command interoperate.
 - Strict Private DNS bypasses the tunnel's DNS, so the drop server's name may
   not resolve; the Drop screen says so.
 
-Tests: `./gradlew :app:testDebugUnitTest --tests 'net.pangolin.Pangolin.drop.*'`
+Tests: `./gradlew :app:testDebugUnitTest --tests 'sa.drivetek.connect.drop.*'`
 (a fake dufs on MockWebServer). `DropLiveTest` also runs a round trip against a
 real server when `DROP_TEST_URL` and `DROP_TEST_INBOX` are set; use the
 computer's own inbox.
