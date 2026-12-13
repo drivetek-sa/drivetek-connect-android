@@ -19,6 +19,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Collections
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 /**
  * A Drop server: dufs serving one inbox folder per device, published as an org's private
@@ -28,7 +30,7 @@ import java.util.concurrent.TimeUnit
  *
  * - list: `GET /<inbox>/?json` (dufs JSON); the inboxes are the folders of `/`.
  * - send: PUT to a hidden `.part` of its own, then MOVE it to a free name (never overwrite).
- * - receive: see [collect].
+ * - receive: see [collect]; [wait] tells when there is something to collect.
  *
  * The server has no login of its own: only connected Pangolin clients reach it. Every call
  * blocks; run them off the main thread. [cancel] ends the calls in flight.
@@ -38,6 +40,7 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
     private val baseUrl: HttpUrl = this.base.toHttpUrl()
     private val http = http
     private val hashHttp = http.newBuilder().readTimeout(HASH_TIMEOUT_MIN, TimeUnit.MINUTES).build()
+    private val waitHttp = http.newBuilder().readTimeout(WAIT_HOLD_S + 20L, TimeUnit.SECONDS).build()
     private val calls = Collections.synchronizedSet(HashSet<Call>())
 
     @Volatile
@@ -65,6 +68,18 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
 
     @Serializable
     private data class Listing(val paths: List<Entry> = emptyList())
+
+    /** The server's answer to [wait]. */
+    @Serializable
+    data class WaitResult(
+        /** Identifies the inbox's contents; pass it to the next [wait]. */
+        val state: String,
+        /** The inbox's complete files: none is still being uploaded. */
+        val ready: List<String> = emptyList(),
+    )
+
+    /** The server has no `/.wait/` (a Drop server without drop-wait): poll instead. */
+    class NoWaitException : IOException("the drop server has no /.wait/")
 
     /** A response other than the one a request expects. */
     class StatusException(val method: String, val url: String, val code: Int) :
@@ -282,6 +297,33 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
         return request("GET", u, short = false, client = hashHttp) { it.text(1024).trim().lowercase() }
     }
 
+    /**
+     * Asks the server to answer the moment [inbox] differs from [state]: at once when [state]
+     * is "" or out of date, otherwise when a file finishes uploading or is removed, or after
+     * [holdS] seconds. A missing inbox is a 404 [StatusException]; a server without the
+     * endpoint throws [NoWaitException].
+     */
+    fun wait(inbox: String, state: String, holdS: Int = WAIT_HOLD_S): WaitResult {
+        if (canceled) throw IOException("canceled")
+        val u = baseUrl.newBuilder().addPathSegment(".wait").addPathSegment(inbox)
+            .addQueryParameter("state", state).addQueryParameter("hold", holdS.toString()).build()
+        val call = waitHttp.newCall(Request.Builder().url(u).get().build())
+        call.timeout().timeout(holdS + REQUEST_TIMEOUT_S, TimeUnit.SECONDS)
+        calls.add(call)
+        if (canceled) call.cancel()
+        try {
+            call.execute().use { resp ->
+                // drop-wait marks every answer; anything else (dufs's 404, a proxy's page)
+                // comes from a server without it.
+                if (resp.header("X-Drop-Wait") == null) throw NoWaitException()
+                if (!resp.isSuccessful) throw StatusException("GET", u.toString(), resp.code)
+                return json.decodeFromString(WaitResult.serializer(), resp.text(4L shl 20))
+            }
+        } finally {
+            calls.remove(call)
+        }
+    }
+
     /** Reads the upload list. A missing or malformed one is an error. */
     fun busy(): Busy {
         return request("GET", url(".status", "busy")) { parseBusy(it.text(1L shl 20)) }
@@ -293,25 +335,34 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
      * server. A file that fails stays on the server for the next round; its error is returned
      * along with what did arrive. [skip] leaves out files it returns true for. [onArrival] hears
      * of each file as soon as it's saved, so a caller canceled midway still knows what arrived.
+     * [ready], when given, names the complete files (from a [wait] answer): those are collected
+     * at once, without the upload list or its margin, and no others.
      */
     fun collect(
         inbox: String,
         sink: Sink,
         skip: (Entry) -> Boolean = { false },
+        ready: Set<String>? = null,
         onArrival: (Arrival) -> Unit = {},
     ): CollectResult {
+        if (ready != null && ready.isEmpty()) return CollectResult(emptyList(), emptyList())
         val files = files(inbox)
         if (files.isEmpty()) return CollectResult(emptyList(), emptyList())
-        val busy = try {
-            busy()
-        } catch (_: IOException) {
-            null
+        val isReady: (Entry) -> Boolean = if (ready != null) {
+            { it.name in ready }
+        } else {
+            val busy = try {
+                busy()
+            } catch (_: IOException) {
+                null
+            }
+            val nowMs = serverNowMs()
+            ({ Companion.ready(it, inbox, busy, nowMs) })
         }
-        val nowMs = serverNowMs()
         val got = ArrayList<Arrival>()
         val errors = ArrayList<Pair<Entry, Exception>>()
         for (e in files) {
-            if (skip(e) || !ready(e, inbox, busy, nowMs)) continue
+            if (skip(e) || !isReady(e)) continue
             try {
                 val (saved, location) = collectOne(inbox, e.name, sink)
                 val deleteError = try {
@@ -341,7 +392,18 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
         IOException("saved, but the server copy could not be deleted: ${cause.message}", cause)
 
     private fun collectOne(inbox: String, name: String, sink: Sink): Pair<String, String> {
-        val want = hash(inbox, name)
+        // The server reads the whole file to answer ?hash, so ask while the download runs
+        // instead of before it: a large file arrives in about the time of the slower of the two.
+        val hashed = AtomicReference<Result<String>>()
+        val hasher = thread(name = "drop-hash", isDaemon = true) {
+            hashed.set(
+                try {
+                    Result.success(hash(inbox, name))
+                } catch (e: Exception) {
+                    Result.failure(e)
+                },
+            )
+        }
         val pending = sink.begin(DropNames.safeFileName(name))
         var committed = false
         try {
@@ -359,6 +421,8 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
                 }
             }
             val got = digest.digest().joinToString("") { "%02x".format(it) }
+            hasher.join()
+            val want = hashed.get().getOrThrow()
             if (got != want) throw HashMismatchException()
             val result = pending.commit()
             committed = true
@@ -383,6 +447,9 @@ class DropClient(base: String, http: OkHttpClient = defaultHttp) {
 
         /** Ends a transfer that moves nothing for this long. */
         const val STALL_TIMEOUT_S = 120L
+
+        /** How long the server holds a [wait] when nothing changes (it allows up to 55 s). */
+        const val WAIT_HOLD_S = 25
 
         /** Bounds `?hash`: the server reads the whole file first. */
         private const val HASH_TIMEOUT_MIN = 15L

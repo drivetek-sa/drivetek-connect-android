@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -136,6 +137,18 @@ class DropModel(
         /** Files saved but not deleted from the server, so not downloaded again. */
         val skip = HashSet<String>()
         var lastError: String? = null
+        /** The last `/.wait/` token for this inbox; "" asks for an answer at once. */
+        var waitState = ""
+        /** The files the last wait answer named ready, for the next round; null: check the inbox. */
+        var waitReady: Set<String>? = null
+        /** The server had no `/.wait/`: poll until then. */
+        var noWaitUntil = 0L
+    }
+
+    private sealed interface WaitOutcome {
+        class Answer(val result: DropClient.WaitResult) : WaitOutcome
+        class Failed(val error: Exception) : WaitOutcome
+        object Kicked : WaitOutcome
     }
 
     @Volatile
@@ -199,6 +212,8 @@ class DropModel(
         val s = session
         // A new inbox name needs creating on the server.
         s.inboxReady = false
+        s.waitState = ""
+        s.waitReady = null
         val stopped = when {
             !p.enabled -> DropPhase.OFF
             p.scope == null -> DropPhase.SIGNED_OUT
@@ -212,7 +227,63 @@ class DropModel(
         _state.update { it.copy(device = p.inbox) }
         while (true) {
             round(s, p.inbox, p.scope!!.substringAfter('|'))
-            withTimeoutOrNull(if (foreground) POLL_MS else BACKGROUND_POLL_MS) { kicks.receive() }
+            pause(s, p.inbox)
+        }
+    }
+
+    /** Waits a poll interval, or less if kicked. */
+    private suspend fun sleep() {
+        withTimeoutOrNull(if (foreground) POLL_MS else BACKGROUND_POLL_MS) { kicks.receive() }
+    }
+
+    /**
+     * Waits for the next round. With the inbox ready on a server that has `/.wait/`, it holds a
+     * wait until a file is ready there (or the hold passes) and leaves the ready files for the
+     * round, in the foreground and background alike; otherwise it sleeps a poll interval. A kick
+     * ends either at once.
+     */
+    private suspend fun pause(s: Session, me: String) {
+        val client = s.client
+        if (client == null || !s.inboxReady || System.currentTimeMillis() < s.noWaitUntil) {
+            sleep()
+            return
+        }
+        val outcome = coroutineScope {
+            val call = async {
+                try {
+                    WaitOutcome.Answer(io(s, client) { client.wait(me, s.waitState) })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    WaitOutcome.Failed(e)
+                }
+            }
+            val kicked = async { kicks.receive() }
+            select<WaitOutcome> {
+                call.onAwait { kicked.cancel(); it }
+                kicked.onAwait { call.cancel(); WaitOutcome.Kicked }
+            }
+        }
+        when (outcome) {
+            is WaitOutcome.Answer -> {
+                s.waitState = outcome.result.state
+                s.waitReady = outcome.result.ready.toSet()
+            }
+            WaitOutcome.Kicked -> s.waitReady = null
+            is WaitOutcome.Failed -> {
+                s.waitReady = null
+                s.waitState = ""
+                val e = outcome.error
+                when {
+                    e is DropClient.NoWaitException -> {
+                        Log.i(TAG, "Drop: ${client.base} has no /.wait/; polling")
+                        s.noWaitUntil = System.currentTimeMillis() + REDISCOVER_MS
+                    }
+                    e is DropClient.StatusException && e.code == 404 -> s.inboxReady = false
+                    // Unreachable or failing: the next round reports it. Don't spin.
+                    else -> sleep()
+                }
+            }
         }
     }
 
@@ -264,9 +335,12 @@ class DropModel(
                 io(s, client) { client.makeInbox(me) }
                 s.inboxReady = true
             }
+            // A wait answer named the complete files; without one, the upload list decides.
+            val ready = s.waitReady
+            s.waitReady = null
             val result = try {
                 io(s, client) {
-                    client.collect(me, sink, skip = { it.key in s.skip }) { a ->
+                    client.collect(me, sink, skip = { it.key in s.skip }, ready = ready) { a ->
                         if (a.undeleted) s.skip += a.entry.key
                         arrived += a
                     }

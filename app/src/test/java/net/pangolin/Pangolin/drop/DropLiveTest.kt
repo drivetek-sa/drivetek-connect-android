@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.security.SecureRandom
+import kotlin.concurrent.thread
 
 /**
  * Sends a throwaway file to an inbox on a real Drop server and collects it back, touching
@@ -54,6 +55,36 @@ class DropLiveTest {
                 Thread.sleep(500)
             }
             throw AssertionError("$sent was never ready to collect")
+        } finally {
+            runCatching { client.delete(inbox, sent) }
+        }
+    }
+
+    /** Times a send through `/.wait/`: how soon after the send returns the file is saved. */
+    @Test
+    fun waitTiming() {
+        val base = System.getenv("DROP_TEST_URL").orEmpty()
+        val inbox = System.getenv("DROP_TEST_INBOX").orEmpty()
+        assumeTrue("set DROP_TEST_URL and DROP_TEST_INBOX", base.isNotEmpty() && inbox.isNotEmpty())
+        val client = DropClient(base)
+        client.makeInbox(inbox)
+        val first = client.wait(inbox, "", 0)
+        val content = ByteArray(20 shl 20).also { SecureRandom().nextBytes(it) }
+        var answer: DropClient.WaitResult? = null
+        var answeredAt = 0L
+        val waiter = thread { answer = client.wait(inbox, first.state); answeredAt = System.nanoTime() }
+        Thread.sleep(300)
+        val start = System.nanoTime()
+        val sent = client.send(inbox, "drivetek-wait-test-android.bin", content.size.toLong(), { content.inputStream() })
+        val sentAt = System.nanoTime()
+        try {
+            waiter.join()
+            val r = client.collect(inbox, FileSink(tmp.newFolder(), nio = true), skip = { it.name != sent }, ready = answer!!.ready.toSet())
+            assertEquals(emptyList<Any>(), r.errors)
+            assertEquals(1, r.arrivals.size)
+            assertEquals(content.size.toLong(), File(r.arrivals[0].location).length())
+            val ms = { t: Long -> (t - sentAt) / 1_000_000 }
+            println("20 MB: send took ${(sentAt - start) / 1_000_000} ms; wait answered ${ms(answeredAt)} ms after it returned; saved ${ms(System.nanoTime())} ms after it returned")
         } finally {
             runCatching { client.delete(inbox, sent) }
         }

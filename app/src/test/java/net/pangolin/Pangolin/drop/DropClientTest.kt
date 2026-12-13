@@ -33,6 +33,10 @@ class FakeDufs {
     /** The server clock's offset from this one, for its Date header. */
     var skewMs = 0L
 
+    /** Serve `/.wait/` like drop-wait (answering at once); [waitOpen] lists uploads in progress. */
+    var wait = false
+    val waitOpen = mutableSetOf<String>()
+
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = synchronized(this@FakeDufs) {
@@ -63,6 +67,16 @@ class FakeDufs {
         val body = req.body?.toByteArray() ?: ByteArray(0)
         return when (req.method) {
             "GET" -> when {
+                path.startsWith(".wait/") -> {
+                    val inbox = path.removePrefix(".wait/")
+                    if (!wait) return reply(404)
+                    val ready = files.keys.filter { it.substringBefore('/') == inbox && !it.substringAfter('/').startsWith(".") && it !in waitOpen }
+                        .map { it.substringAfter('/') }
+                    val b = MockResponse.Builder().addHeader("X-Drop-Wait", "1")
+                    if (inbox !in dirs) return b.code(404).build()
+                    val json = ready.joinToString(",") { "\"$it\"" }
+                    b.code(200).body("""{"state":"${ready.joinToString("|")}","time":0,"ready":[$json]}""").build()
+                }
                 path == ".status/busy" -> busyText?.let { reply(200, it().toByteArray()) } ?: reply(404)
                 query == "json" && (path.isEmpty() || path.endsWith("/")) -> {
                     val inbox = path.trimEnd('/')
@@ -187,6 +201,37 @@ class DropClientTest {
         dufs.put("luna", "c", "3".toByteArray())
         client.collect("luna", FileSink(dir, nio = true), onArrival = { heard += it.name })
         assertEquals(listOf("c"), heard)
+    }
+
+    @Test
+    fun waitNamesTheCompleteFiles() {
+        dufs.put("luna", "done.txt", "a".toByteArray())
+        dufs.put("luna", "half.bin", "b".toByteArray())
+        dufs.put("luna", ".x.part", "c".toByteArray())
+        assertTrue(runCatching { client.wait("luna", "") }.exceptionOrNull() is DropClient.NoWaitException)
+        dufs.wait = true
+        dufs.waitOpen += "luna/half.bin"
+        val r = client.wait("luna", "")
+        assertEquals(listOf("done.txt"), r.ready)
+        assertEquals("done.txt", r.state)
+        val missing = runCatching { client.wait("gone", "") }.exceptionOrNull()
+        assertTrue(missing is DropClient.StatusException && missing.code == 404)
+    }
+
+    @Test
+    fun collectReadyTakesNamedFilesAtOnce() {
+        val dir = tmp.newFolder("in")
+        val now = System.currentTimeMillis()
+        // Written this instant: too recent for the upload list's margin, but named ready.
+        dufs.put("luna", "just-now.mp4", "video".toByteArray(), mtime = now)
+        dufs.put("luna", "not-named.bin", "x".toByteArray())
+        dufs.busyText = { "$now\n" }
+        val r = client.collect("luna", FileSink(dir, nio = true), ready = setOf("just-now.mp4", "missing"))
+        assertTrue(r.errors.toString(), r.errors.isEmpty())
+        assertEquals(listOf("just-now.mp4"), r.arrivals.map { it.name })
+        assertEquals("video", File(dir, "just-now.mp4").readText())
+        assertEquals(setOf("luna/not-named.bin"), dufs.files.keys)
+        assertTrue(client.collect("luna", FileSink(dir, nio = true), ready = emptySet()).arrivals.isEmpty())
     }
 
     @Test
