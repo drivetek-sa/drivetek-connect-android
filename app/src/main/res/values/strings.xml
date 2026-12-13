@@ -65,4 +65,42 @@
     
     <!-- Login -->
     <string name="terms_and_privacy_text"><![CDATA[By continuing, you agree to our <a href="https://pangolin.net/tos">Terms of Service</a> and <a href="https://pangolin.net/privacy">Privacy Policy</a>.]]></string>
+
+    <!-- Drop -->
+    <string name="drop_title">Drop</string>
+    <string name="drop_send_to">Send To</string>
+    <string name="drop_sending">Sending</string>
+    <string name="drop_received">Received</string>
+    <string name="drop_clear">Clear</string>
+    <string name="drop_open_downloads">Open Downloads</string>
+    <string name="drop_no_devices">No other devices yet. A device appears here once it has used Drop.</string>
+    <string name="drop_received_empty">Files sent to this phone appear here and in %s.</string>
+    <string name="drop_off_title">Drop Is Off</string>
+    <string name="drop_off">Turn it on in Settings to send and receive files.</string>
+    <string name="drop_signed_out_title">Not Signed In</string>
+    <string name="drop_signed_out">Sign in to send and receive files.</string>
+    <string name="drop_disconnected_title">Not Connected</string>
+    <string name="drop_disconnected">Connect to send and receive files.</string>
+    <string name="drop_searching_title">Looking for the Drop Server…</string>
+    <string name="drop_searching">Drop uses the organization\'s private resource named “drop”.</string>
+    <string name="drop_not_found_title">No Drop Server</string>
+    <string name="drop_not_found">This organization has no private resource named “drop”.</string>
+    <string name="drop_ready_title">Receiving as %s</string>
+    <string name="drop_ready">Files other devices send to %1$s are saved in %2$s.</string>
+    <string name="drop_open_settings">Open Settings</string>
+    <string name="drop_go_home">Go to Home</string>
+    <string name="drop_send_files_to">Send %d Files To</string>
+    <string name="drop_send_file_to">Send “%s” To</string>
+    <string name="drop_sending_toast">Sending to %s…</string>
+    <string name="drop_cant_send">Can\'t Send</string>
+    <string name="drop_nothing_to_send">There\'s no file to send.</string>
+    <string name="drop_looking">Looking for devices…</string>
+    <string name="drop_preparing">Preparing files…</string>
+    <string name="drop_unavailable">Drop isn\'t available right now.</string>
+    <string name="drop_cant_open">No app can open this file.</string>
+    <string name="drop_cant_read">Can\'t read %s.</string>
+    <string name="drop_enabled_summary">Send and receive files through the organization\'s private resource named “drop”. Received files go to Downloads.</string>
+    <string name="drop_inbox_title">Inbox Name</string>
+    <string name="drop_inbox_default">%s (from the device name)</string>
+    <string name="drop_inbox_invalid">Use letters, digits, dots, dashes or underscores.</string>
 </resources>

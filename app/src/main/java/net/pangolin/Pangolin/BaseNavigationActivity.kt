@@ -10,6 +10,7 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
+import net.pangolin.Pangolin.drop.DropActivity
 
 /**
  * Base activity that provides consistent drawer navigation across all activities.
@@ -77,6 +78,12 @@ abstract class BaseNavigationActivity : AppCompatActivity() {
             R.id.nav_resources -> {
                 if (this !is ResourcesActivity) {
                     startActivity(Intent(this, ResourcesActivity::class.java))
+                    finish()
+                }
+            }
+            R.id.nav_drop -> {
+                if (this !is DropActivity) {
+                    startActivity(Intent(this, DropActivity::class.java))
                     finish()
                 }
             }

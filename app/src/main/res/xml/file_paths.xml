@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <files-path name="logs" path="." />
     <cache-path name="log_archives" path="." />
+    <!-- Drop's received files on Android 9 and older -->
+    <external-files-path name="drop" path="Download/" />
 </paths>

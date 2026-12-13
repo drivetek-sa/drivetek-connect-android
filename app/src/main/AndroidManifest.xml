@@ -65,6 +65,29 @@
             android:exported="false"
             android:label="@string/resources_title" />
         <activity
+            android:name=".drop.DropActivity"
+            android:exported="false"
+            android:label="@string/drop_title" />
+        <!-- The share sheet's "Drop": sends shared files to another device. -->
+        <activity
+            android:name=".drop.DropShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/drop_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Pangolin.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".StatusActivity"
             android:exported="false"
             android:label="Status" />

@@ -34,6 +34,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import net.pangolin.Pangolin.databinding.SettingsActivityBinding
+import net.pangolin.Pangolin.drop.DropModel
+import net.pangolin.Pangolin.drop.DropNames
 import net.pangolin.Pangolin.util.ConfigManager
 import net.pangolin.Pangolin.util.DnsServerAddress
 import net.pangolin.Pangolin.util.ScopedPreferenceDataStore
@@ -135,6 +137,37 @@ class SettingsActivity : BaseNavigationActivity(), PreferenceFragmentCompat.OnPr
                 }
 
             setupExcludedApps()
+            setupDrop()
+        }
+
+        private fun setupDrop() {
+            val drop = (requireActivity().application as PangolinApplication).runtime.drop
+            findPreference<EditTextPreference>(DropModel.KEY_INBOX)?.apply {
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { pref ->
+                    pref.text?.takeIf { it.isNotEmpty() }
+                        ?: getString(R.string.drop_inbox_default, drop.defaultInbox())
+                }
+                setOnBindEditTextListener { edit ->
+                    edit.isSingleLine = true
+                    edit.hint = drop.defaultInbox()
+                }
+                // Saved as the server sees it (lowercase, spaces as dashes); empty uses the device name.
+                setOnPreferenceChangeListener { pref, value ->
+                    val raw = (value as? String).orEmpty().trim()
+                    val name = DropNames.inboxName(raw)
+                    when {
+                        raw.isEmpty() || name == raw -> true
+                        name.isEmpty() -> {
+                            Toast.makeText(requireContext(), R.string.drop_inbox_invalid, Toast.LENGTH_LONG).show()
+                            false
+                        }
+                        else -> {
+                            (pref as EditTextPreference).text = name
+                            false
+                        }
+                    }
+                }
+            }
         }
 
         override fun onResume() {

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import net.pangolin.Pangolin.PacketTunnel.GoBackend
+import net.pangolin.Pangolin.drop.DropModel
 import net.pangolin.Pangolin.util.APIClient
 import net.pangolin.Pangolin.util.AccountManager
 import net.pangolin.Pangolin.util.AndroidFingerprintCollector
@@ -182,6 +183,14 @@ class PangolinRuntime(private val context: Context) {
         configManager = configManager,
         socketManager = socketManager,
         fingerprintManager = fingerprintManager,
+    )
+    /** Drop: sending and receiving files through the org's drop resource. Started by the app. */
+    val drop = DropModel(
+        context = context,
+        apiClient = apiClient,
+        authManager = authManager,
+        accountManager = accountManager,
+        tunnelManager = tunnelManager,
     )
 
     init {

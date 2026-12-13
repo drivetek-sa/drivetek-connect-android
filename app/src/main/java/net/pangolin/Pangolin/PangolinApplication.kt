@@ -43,6 +43,7 @@ class PangolinApplication : Application(), StandbyDetector.StandbyListener {
         // available even when no Activity has been opened in the current process.
         runtime = PangolinRuntime(this)
         socketManager = runtime.socketManager
+        runtime.drop.start()
 
         // Initialize standby detector
         standbyDetector = StandbyDetector(this, this)

@@ -22,4 +22,24 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:layout="@layout/preference_category_material_card">
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_material_switch"
+            android:key="dropEnabled"
+            android:title="@string/drop_title"
+            android:summary="@string/drop_enabled_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <!-- Empty uses the device name. Other devices send to this name. -->
+        <EditTextPreference
+            android:key="dropInbox"
+            android:title="@string/drop_inbox_title"
+            android:dependency="dropEnabled"
+            android:defaultValue=""
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
