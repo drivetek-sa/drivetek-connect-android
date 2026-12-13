@@ -13,6 +13,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import net.pangolin.Pangolin.databinding.ActivityLoginBinding
 import net.pangolin.Pangolin.util.AccountManager
+import net.pangolin.Pangolin.util.DrivetekServer
 
 class LoginActivity : AppCompatActivity() {
 
@@ -57,9 +58,9 @@ class LoginActivity : AppCompatActivity() {
         binding.termsText.text = removeUnderlineFromLinks(spannedText)
         binding.termsText.movementMethod = LinkMovementMethod.getInstance()
 
-        // Setup cloud option click
-        binding.cloudOptionCard.setOnClickListener {
-            startSignInCodeActivity("https://app.pangolin.net")
+        // Setup Drivetek server option click
+        binding.drivetekOptionCard.setOnClickListener {
+            startSignInCodeActivity(DrivetekServer.HOSTNAME)
         }
 
         // Setup self-hosted option click

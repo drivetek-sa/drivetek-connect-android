@@ -61,9 +61,9 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/logoImage">
 
-                <!-- Cloud Option Button -->
+                <!-- Drivetek Server Option Button -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cloudOptionCard"
+                    android:id="@+id/drivetekOptionCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
@@ -89,7 +89,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Pangolin Cloud"
+                                android:text="Drivetek"
                                 android:textColor="?attr/colorOnSurface"
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
@@ -98,7 +98,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="app.pangolin.net"
+                                android:text="p.aloqaili.xyz"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="14sp" />
 

@@ -2,7 +2,7 @@
 
 A rebranded build of the [Pangolin Android client](https://github.com/fosrl/android)
 (AGPL-3.0, © Fossorial, Inc.) for Drivetek's self-hosted Pangolin at
-`pangolin.aloqaili.xyz`. The `drivetek` branch carries the rebrand on top of
+`p.aloqaili.xyz`. The `drivetek` branch carries the rebrand on top of
 upstream; `main` follows upstream.
 
 ## What differs from upstream
@@ -23,6 +23,12 @@ upstream; `main` follows upstream.
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), or another path
   given as `-PdrivetekKeystoreProperties=…`. Without it the release APK is
   unsigned, as upstream. The key is not in this repository.
+- The built-in server is Drivetek's, `https://p.aloqaili.xyz`
+  (`util/DrivetekServer.kt`), in place of Pangolin Cloud. Sign-in offers
+  "Drivetek" or "Self-hosted" with a URL; Pangolin Cloud is gone from the
+  choices but can still be typed as a URL. `DrivetekServer.isDefault` also
+  accepts the server's earlier name, `pangolin.aloqaili.xyz`, whose API still
+  answers.
 
 The device-auth app name sent to the server ("Pangolin Android"), the
 `pangolin://` sign-in scheme and on-device storage paths are unchanged, so the

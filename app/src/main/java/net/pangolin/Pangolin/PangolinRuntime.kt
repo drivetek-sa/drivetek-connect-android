@@ -19,6 +19,7 @@ import net.pangolin.Pangolin.PacketTunnel.GoBackend
 import net.pangolin.Pangolin.drop.DropModel
 import net.pangolin.Pangolin.util.APIClient
 import net.pangolin.Pangolin.util.AccountManager
+import net.pangolin.Pangolin.util.DrivetekServer
 import net.pangolin.Pangolin.util.AndroidFingerprintCollector
 import net.pangolin.Pangolin.util.AuthManager
 import net.pangolin.Pangolin.util.ConfigManager
@@ -163,7 +164,7 @@ class PangolinRuntime(private val context: Context) {
         AndroidFingerprintCollector(context),
     )
     val apiClient = APIClient(
-        "https://app.pangolin.net",
+        DrivetekServer.HOSTNAME,
         // The server sees the upstream version, as from the stock client.
         versionName = BuildConfig.UPSTREAM_VERSION,
     )

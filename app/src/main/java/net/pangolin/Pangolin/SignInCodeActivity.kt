@@ -29,6 +29,7 @@ import net.pangolin.Pangolin.databinding.ActivitySignInCodeBinding
 import net.pangolin.Pangolin.util.APIClient
 import net.pangolin.Pangolin.util.AuthManager
 import net.pangolin.Pangolin.util.AccountManager
+import net.pangolin.Pangolin.util.DrivetekServer
 import net.pangolin.Pangolin.util.ConfigManager
 import net.pangolin.Pangolin.util.SecretManager
 
@@ -43,7 +44,7 @@ class SignInCodeActivity : AppCompatActivity() {
     private lateinit var configManager: ConfigManager
     private lateinit var secretManager: SecretManager
 
-    private var hostname: String = "https://app.pangolin.net"
+    private var hostname: String = DrivetekServer.HOSTNAME
     private var hasAutoOpenedBrowser = false
     private var hasLaunchedBrowser = false
     private var isPolling = false
@@ -77,7 +78,7 @@ class SignInCodeActivity : AppCompatActivity() {
         supportActionBar?.title = "Sign In"
 
         // Get hostname from intent
-        hostname = intent.getStringExtra(EXTRA_HOSTNAME) ?: "https://app.pangolin.net"
+        hostname = intent.getStringExtra(EXTRA_HOSTNAME) ?: DrivetekServer.HOSTNAME
         
         // Check if this is an auto-start flow (re-authentication)
         isAutoStartFlow = intent.getBooleanExtra("AUTO_START_DEVICE_AUTH", false)

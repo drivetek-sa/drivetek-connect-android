@@ -98,7 +98,7 @@ class APIClient(
     private fun normalizeBaseURL(url: String): String {
         var normalized = url.trim()
         if (normalized.isEmpty()) {
-            return "https://app.pangolin.net"
+            return DrivetekServer.HOSTNAME
         }
         if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
             normalized = "https://$normalized"
