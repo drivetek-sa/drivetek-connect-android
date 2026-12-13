@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Pangolin"
+rootProject.name = "DrivetekConnect"
 include(":app")
 include(":tunnel")

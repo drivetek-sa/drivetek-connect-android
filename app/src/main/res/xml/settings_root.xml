@@ -9,14 +9,14 @@
             android:title="General"
             android:summary="Persistent notification, excluded apps and Drop. Applies to every organization and account."
             android:icon="@drawable/ic_settings"
-            app:fragment="net.pangolin.Pangolin.SettingsActivity$GeneralSettingsFragment" />
+            app:fragment="sa.drivetek.connect.SettingsActivity$GeneralSettingsFragment" />
 
         <Preference
             android:key="connection"
             android:title="Connection"
             android:summary="DNS and advanced settings. Can be saved for all organizations or only one."
             android:icon="@drawable/ic_public"
-            app:fragment="net.pangolin.Pangolin.SettingsActivity$ConnectionSettingsFragment" />
+            app:fragment="sa.drivetek.connect.SettingsActivity$ConnectionSettingsFragment" />
 
     </PreferenceCategory>
 

@@ -19,7 +19,7 @@
         android:layout_height="24dp"
         android:layout_marginEnd="16dp"
         android:importantForAccessibility="no"
-        app:tint="@color/pangolin_primary" />
+        app:tint="@color/drivetek_primary" />
 
     <LinearLayout
         android:layout_width="0dp"

@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "net.pangolin.Pangolin"
+    namespace = "sa.drivetek.connect"
     compileSdk = 36
 
     defaultConfig {

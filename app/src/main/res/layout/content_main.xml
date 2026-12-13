@@ -322,7 +322,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:src="@drawable/ic_person"
-                            android:tint="@color/pangolin_primary"
+                            android:tint="@color/drivetek_primary"
                             android:contentDescription="Account icon" />
 
                         <TextView
@@ -378,7 +378,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:src="@drawable/ic_business"
-                            android:tint="@color/pangolin_primary"
+                            android:tint="@color/drivetek_primary"
                             android:contentDescription="Organization icon" />
 
                         <TextView
@@ -435,7 +435,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:src="@drawable/ic_public"
-                            android:tint="@color/pangolin_primary"
+                            android:tint="@color/drivetek_primary"
                             android:contentDescription="Exit node icon" />
 
                         <TextView

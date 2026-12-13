@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drivetek brand colours (drivetek.sa styles.css); names kept for upstream merges -->
-    <color name="pangolin_primary">#FF00B8A9</color>
+    <color name="drivetek_primary">#FF00B8A9</color>
     <color name="drivetek_navy">#FF0A1F44</color>
     <color name="drivetek_navy_deep">#FF061530</color>
-    <color name="pangolin_secondary">#FFF7F7F8</color>
-    <color name="pangolin_tertiary">#FFF7F7F8</color>
+    <color name="drivetek_secondary">#FFF7F7F8</color>
+    <color name="drivetek_tertiary">#FFF7F7F8</color>
 
     <!--Card colors-->
     <color name="card_background">#232323</color>
