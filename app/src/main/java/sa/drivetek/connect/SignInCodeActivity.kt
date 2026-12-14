@@ -21,6 +21,8 @@ import androidx.browser.customtabs.CustomTabsSession
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -28,6 +30,11 @@ import kotlinx.coroutines.withContext
 import sa.drivetek.connect.databinding.ActivitySignInCodeBinding
 import sa.drivetek.connect.util.APIClient
 import sa.drivetek.connect.util.AuthManager
+import sa.drivetek.connect.util.DEVICE_CODE_CLAIMED_MESSAGE
+import sa.drivetek.connect.util.DevicePollOutcome
+import sa.drivetek.connect.util.devicePollOutcome
+import sa.drivetek.connect.util.isTransientPollError
+import sa.drivetek.connect.util.pollRetryDelayMs
 import sa.drivetek.connect.util.AccountManager
 import sa.drivetek.connect.util.DrivetekServer
 import sa.drivetek.connect.util.ConfigManager
@@ -48,6 +55,11 @@ class SignInCodeActivity : AppCompatActivity() {
     private var hasAutoOpenedBrowser = false
     private var hasLaunchedBrowser = false
     private var isPolling = false
+    // The code the server has answered "not yet verified" for (see devicePollOutcome).
+    private var pendingSeenFor: String? = null
+    private var signInStopped = false
+    // Failed polls in a row (network or server trouble), for the retry backoff.
+    private var pollFailures = 0
     private var pollDeadlineMs = 0L
     private var hasShownSuccess = false
     private var pendingSuccess = false
@@ -292,40 +304,86 @@ class SignInCodeActivity : AppCompatActivity() {
             Log.d(tag, "Already polling, ignoring duplicate poll request")
             return
         }
-        
+        if (signInStopped) {
+            Log.d(tag, "Sign in stopped, not polling again")
+            return
+        }
+
         if (pollDeadlineMs == 0L) {
             pollDeadlineMs = System.currentTimeMillis() + expiresInSeconds * 1000
         } else if (System.currentTimeMillis() > pollDeadlineMs) {
             Log.w(tag, "Sign in code expired, stopping poll")
-            Toast.makeText(this, "Sign in code expired. Please try again.", Toast.LENGTH_LONG).show()
+            stopSignIn("Sign in code expired. Please try again.")
             return
         }
 
         isPolling = true
         lifecycleScope.launch {
-            try {
+            val waitMs = try {
                 Log.i(tag, "Polling for auth token with code: $code")
-                
+
                 val (pollResponse, token) = withContext(Dispatchers.IO) {
                     apiClient.pollDeviceAuth(code, hostname)
                 }
-                
+                pollFailures = 0
+
                 if (pollResponse.verified && !token.isNullOrEmpty()) {
                     Log.i(tag, "Poll successful - got auth token")
                     handlePollSuccess(token, hostname)
-                } else {
-                    Log.w(tag, "Poll returned but code not yet verified, will retry...")
-                    // Code might not be verified yet, retry after a short delay
-                    delay(1000)
-                    isPolling = false  // Reset before retry
-                    pollForToken(code)
+                    return@launch
                 }
+                when (devicePollOutcome(pollResponse.message, pendingSeenFor == code)) {
+                    DevicePollOutcome.EXPIRED -> {
+                        Log.w(tag, "Server says the sign in code expired")
+                        stopSignIn("Sign in code expired. Please try again.")
+                        return@launch
+                    }
+                    DevicePollOutcome.CLAIMED -> {
+                        Log.w(tag, "Sign in code was claimed by another poller")
+                        stopSignIn(DEVICE_CODE_CLAIMED_MESSAGE)
+                        return@launch
+                    }
+                    DevicePollOutcome.PENDING -> pendingSeenFor = code
+                    DevicePollOutcome.UNKNOWN -> Unit
+                }
+                Log.d(tag, "Code not yet verified, will retry")
+                1000L
+            } catch (e: CancellationException) {
+                // The activity is going away; nothing to tell anyone.
+                throw e
             } catch (e: Exception) {
-                Log.e(tag, "Poll failed: ${e.message}", e)
-                isPolling = false
-                Toast.makeText(this@SignInCodeActivity, "Failed to complete sign in: ${e.message}", Toast.LENGTH_LONG).show()
+                if (!isTransientPollError(e)) {
+                    Log.e(tag, "Poll failed: ${e.message}", e)
+                    stopSignIn("Failed to complete sign in: ${e.message}")
+                    return@launch
+                }
+                // A network drop or a busy server: keep trying until the code expires, so the
+                // sign-in completes once the connection is back.
+                pollFailures++
+                pollRetryDelayMs(pollFailures).also {
+                    Log.w(tag, "Poll failed (${e.message}), $pollFailures in a row; retrying in $it ms")
+                }
             }
+            delay(waitMs)
+            isPolling = false  // Reset before retry
+            pollForToken(code)
         }
+    }
+
+    /**
+     * Ends this sign-in for good: no more polling for this code (onResume would otherwise start
+     * it again), and the reason stays on screen until dismissed, unlike a toast.
+     */
+    private fun stopSignIn(message: String) {
+        signInStopped = true
+        isPolling = false
+        if (isFinishing || isDestroyed) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Sign In Stopped")
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton("OK") { _, _ -> finish() }
+            .show()
     }
 
     private suspend fun handlePollSuccess(token: String, hostname: String) {

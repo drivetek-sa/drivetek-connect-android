@@ -44,6 +44,19 @@ follows upstream.
   to the app. Nothing of ours links to it.
 - Copy SSH Command copies `drivetek-connect ssh …`, the command of the
   Drivetek Connect CLI.
+- Signing in stops as soon as the server says the code is gone. When the code
+  disappears after the app saw it waiting, a dialog says another device used it,
+  and that changing the password signs out every other
+  session (`util/DeviceAuthPoll.kt`, `SignInCodeActivity.stopSignIn`). Upstream
+  reads the code's state from the wrong field, so it never notices and keeps
+  polling until its own 5 minutes run out.
+- A network drop or a busy server doesn't end signing in. Upstream stopped
+  polling for good on any failed poll, so a moment without signal while the
+  user approved in the browser left the app waiting forever. It now retries
+  network errors, unreadable answers (a captive portal) and HTTP 408, 429 and
+  5xx, waiting 1, 2, 4, then 5 s between tries, until the code expires; any
+  other HTTP error is the server's answer and stops with a dialog
+  (`isTransientPollError`, `pollRetryDelayMs` in `util/DeviceAuthPoll.kt`).
 
 ## Upgrading from 1.4 and earlier
 

@@ -248,7 +248,8 @@ class APIClient(
 
     suspend fun pollDeviceAuth(code: String, hostnameOverride: String? = null): Pair<DeviceAuthPollResponse, String?> {
         val response = makeRequest("GET", "/auth/device-web-auth/poll/$code", hostnameOverride = hostnameOverride)
-        val pollResponse: DeviceAuthPollResponse = parseResponse(response)
+        val parsed: DeviceAuthPollResponse = parseResponse(response)
+        val pollResponse = parsed.copy(message = parsed.message ?: devicePollMessage(response.bodyString))
 
         val token = if (pollResponse.verified && pollResponse.token != null) {
             pollResponse.token
