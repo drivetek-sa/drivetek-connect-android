@@ -5,7 +5,7 @@ import java.util.Properties
 // branch is rebased on. Shown as "1.0 - 0.12.0"; the server is sent the upstream version, which
 // its version checks know. Version code: major × 10000 + minor × 100 (+ 1, 2… for extra test
 // builds).
-val drivetekVersion = "1.5"
+val drivetekVersion = "1.6"
 val upstreamVersion = "0.12.0"
 
 plugins {
@@ -23,7 +23,7 @@ android {
         applicationId = "sa.drivetek.connect"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10500
+        versionCode = 10600
         versionName = drivetekVersion
         buildConfigField("String", "UPSTREAM_VERSION", "\"$upstreamVersion\"")
 
