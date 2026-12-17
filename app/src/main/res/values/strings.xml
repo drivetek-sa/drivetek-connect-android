@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Drivetek Connect</string>
-    <string name="docs_url" translatable="false">https://github.com/t1nk333r/drivetek-connect-android/blob/drivetek/DRIVETEK.md</string>
+    <string name="docs_url" translatable="false">https://github.com/drivetek-sa/drivetek-connect-android/blob/drivetek/DRIVETEK.md</string>
     <string name="permission_label">control Drivetek Connect tunnels</string>
     <string name="permission_description">control Drivetek Connect tunnels, enabling and disabling tunnels at will.</string>
     <string name="disable_always_on_before_disconnect">Disable Always-On VPN in Android settings before disconnecting.</string>
