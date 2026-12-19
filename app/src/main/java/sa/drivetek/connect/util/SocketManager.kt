@@ -35,6 +35,9 @@ class SocketManager(
     private val tag = "SocketManager"
     private val json = Json { ignoreUnknownKeys = true }
 
+    @kotlinx.serialization.Serializable
+    private data class SocketRebindResponse(val status: String)
+
     suspend fun isRunning(): Boolean = withContext(Dispatchers.IO) {
         if (!File(socketPath).exists()) return@withContext false
         try {
@@ -48,6 +51,10 @@ class SocketManager(
     suspend fun getStatus(): SocketStatusResponse = performRequest("GET", "/status")
 
     suspend fun exit(): SocketExitResponse = performRequest("POST", "/exit")
+
+    suspend fun rebind() {
+        performRequest<SocketRebindResponse>("POST", "/rebind")
+    }
 
     suspend fun switchOrg(orgId: String): SocketSwitchOrgResponse {
         val body = json.encodeToString(SocketSwitchOrgRequest(orgId))

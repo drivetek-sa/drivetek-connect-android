@@ -318,10 +318,16 @@ public final class GoBackend implements Backend {
      * Starts observing the device's real (non-VPN) DNS servers and pushing changes into
      * olm, since olm cannot read Android's DNS configuration itself.
      */
+    @Nullable private Runnable onUnderlyingNetworkTransition;
+
+    public void setOnUnderlyingNetworkTransition(Runnable callback) {
+        onUnderlyingNetworkTransition = callback;
+    }
+
     public void startSystemDnsMonitoring() {
         SystemDnsMonitor monitor = getSystemDnsMonitor();
         monitor.setCallback(this::pushSystemDnsServers);
-        monitor.start();
+        monitor.start(onUnderlyingNetworkTransition);
 
         // Push a synchronous best-effort read immediately (this runs before the VPN
         // interface exists, so the "active network" is still the real one). This closes

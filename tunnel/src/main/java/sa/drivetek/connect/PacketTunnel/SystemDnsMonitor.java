@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import androidx.annotation.Nullable;
 
@@ -43,6 +44,23 @@ import androidx.annotation.Nullable;
  */
 public class SystemDnsMonitor {
     private static final String TAG = "SystemDnsMonitor";
+    private static final long REBIND_DEBOUNCE_MS = 750;
+
+    enum NetworkChange { UNCHANGED, LOST, REPLACED }
+
+    static final class NetworkSelection<T> {
+        private boolean initialized;
+        @Nullable private T previous;
+
+        NetworkChange update(@Nullable T selected) {
+            if (Objects.equals(previous, selected)) return NetworkChange.UNCHANGED;
+            previous = selected;
+            if (selected == null) return NetworkChange.LOST;
+            if (initialized) return NetworkChange.REPLACED;
+            initialized = true;
+            return NetworkChange.UNCHANGED;
+        }
+    }
 
     private final ConnectivityManager connectivityManager;
     private final Object lock = new Object();
@@ -57,6 +75,10 @@ public class SystemDnsMonitor {
     @Nullable private SystemDnsCallback callback;
     @Nullable private ConnectivityManager.NetworkCallback networkCallback;
     @Nullable private HandlerThread callbackThread;
+    // Guarded by lock, alongside the selected network and its link properties.
+    private NetworkSelection<Network> networkSelection = new NetworkSelection<>();
+    @Nullable private Handler callbackHandler;
+    @Nullable private Runnable rebindCallback;
 
     /**
      * Callback interface for system DNS changes.
@@ -121,7 +143,7 @@ public class SystemDnsMonitor {
      * The network request explicitly excludes the VPN transport so this never observes
      * olm's own DNS override on the tunnel interface.
      */
-    public void start() {
+    public void start(@Nullable Runnable onNetworkTransition) {
         if (networkCallback != null) {
             Log.w(TAG, "Already monitoring, ignoring start request");
             return;
@@ -189,6 +211,10 @@ public class SystemDnsMonitor {
         callbackThread = new HandlerThread("SystemDnsMonitor");
         callbackThread.start();
         Handler handler = new Handler(callbackThread.getLooper());
+        synchronized (lock) {
+            callbackHandler = handler;
+            rebindCallback = onNetworkTransition;
+        }
 
         if (useBestMatching) {
             // Tracks exactly the network Android would pick as the default for a non-VPN
@@ -213,15 +239,21 @@ public class SystemDnsMonitor {
             // Callback was already unregistered (e.g. concurrent teardown); ignore.
         }
         networkCallback = null;
-        if (callbackThread != null) {
-            callbackThread.quitSafely();
-            callbackThread = null;
-        }
         synchronized (lock) {
+            if (callbackHandler != null && rebindCallback != null) {
+                callbackHandler.removeCallbacks(rebindCallback);
+            }
+            callbackHandler = null;
+            rebindCallback = null;
+            networkSelection = new NetworkSelection<>();
             capabilities.clear();
             linkProperties.clear();
             bestNetwork = null;
             lastReported = null;
+        }
+        if (callbackThread != null) {
+            callbackThread.quitSafely();
+            callbackThread = null;
         }
         Log.d(TAG, "Stopped system DNS monitoring");
     }
@@ -229,14 +261,20 @@ public class SystemDnsMonitor {
     private void reevaluate() {
         final List<String> servers;
         synchronized (lock) {
+            if (callbackHandler == null) return;
             Network selected = selectNetwork();
-            if (selected == null) {
-                return;
-            }
             LinkProperties lp = linkProperties.get(selected);
-            if (lp == null) {
-                return;
+            // onAvailable can precede usable link properties. Wait for them, and detect changes
+            // by network identity even when both networks advertise the same DNS servers.
+            if (selected != null && lp == null) return;
+            NetworkChange change = networkSelection.update(selected);
+            if (rebindCallback != null && change != NetworkChange.UNCHANGED) {
+                callbackHandler.removeCallbacks(rebindCallback);
+                if (change == NetworkChange.REPLACED) {
+                    callbackHandler.postDelayed(rebindCallback, REBIND_DEBOUNCE_MS);
+                }
             }
+            if (lp == null) return;
             updatePrivateDnsState(lp);
             servers = formatDnsServers(lp);
             if (servers.isEmpty() || servers.equals(lastReported)) {

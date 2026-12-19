@@ -121,7 +121,11 @@ class TunnelManager private constructor(
         get() = statusPollingManager?.olmErrorFlow
 
     init {
-        goBackend = GoBackend(context)
+        goBackend = GoBackend(context).apply {
+            setOnUnderlyingNetworkTransition {
+                scope.launch { rebindAfterNetworkTransition() }
+            }
+        }
         statusPollingManager = StatusPollingManager(context, socketManager)
 
         // The Connection screen shows, and saves changes for, the active org. It changes with the
@@ -232,9 +236,24 @@ class TunnelManager private constructor(
         }
     }
 
-    /**
-     * Connect to VPN tunnel
-     */
+    private suspend fun rebindAfterNetworkTransition() {
+        // A tunnel starting on the new network already gets a fresh socket. Don't queue a
+        // request behind connect or disconnect where it might run against a different tunnel.
+        if (!operationMutex.tryLock()) return
+        try {
+            val state = _tunnelState.value
+            if (!state.isServiceRunning || !state.isSocketConnected) return
+            socketManager.rebind()
+            Log.i(tag, "Rebound tunnel UDP socket after an underlying network change")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SocketError) {
+            Log.w(tag, "Tunnel socket rebind did not complete after an underlying network change")
+        } finally {
+            operationMutex.unlock()
+        }
+    }
+
     suspend fun connect() {
         connectInternal(useStoredCredentials = false)
     }
