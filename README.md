@@ -7,7 +7,7 @@ Licensed under the AGPL-3.0 ([LICENSE](LICENSE)).
 
 ## Download & Install
 
-- [Releases](https://github.com/t1nk333r/drivetek-connect-android/releases) - The APK of every release, with release notes.
+- [Releases](https://github.com/drivetek-sa/drivetek-connect-android/releases) - The APK of every release, with release notes.
 
 ## Compatibility
 
