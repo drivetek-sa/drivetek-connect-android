@@ -39,6 +39,7 @@ import sa.drivetek.connect.drop.DropNames
 import sa.drivetek.connect.util.ConfigManager
 import sa.drivetek.connect.util.DnsServerAddress
 import sa.drivetek.connect.util.ScopedPreferenceDataStore
+import sa.drivetek.connect.tethering.TetheringShareManager
 import sa.drivetek.connect.util.ExcludedApplications
 import sa.drivetek.connect.util.TunnelManager
 
@@ -138,6 +139,30 @@ class SettingsActivity : BaseNavigationActivity(), PreferenceFragmentCompat.OnPr
 
             setupExcludedApps()
             setupDrop()
+            setupTetheringShare()
+        }
+
+        /** "Share VPN via Tethering": when turned on, make sure Shizuku is ready or say why. */
+        private fun setupTetheringShare() {
+            findPreference<SwitchPreferenceCompat>("tetheringShareEnabled")
+                ?.setOnPreferenceChangeListener { _, value ->
+                    if (value == true) {
+                        val manager = (requireActivity().application as DrivetekConnectApplication)
+                            .runtime.tetheringShare
+                        val message = when (manager.onUserEnabled()) {
+                            TetheringShareManager.MSG_SHIZUKU_NOT_RUNNING -> R.string.tethering_share_needs_shizuku
+                            TetheringShareManager.MSG_SHIZUKU_TOO_OLD -> R.string.tethering_share_shizuku_old
+                            TetheringShareManager.MSG_SHIZUKU_PERMISSION -> R.string.tethering_share_allow_shizuku
+                            TetheringShareManager.MSG_SHIZUKU_PERMISSION_REQUESTED -> R.string.tethering_share_shizuku_requested
+                            TetheringShareManager.MSG_UNSUPPORTED -> R.string.tethering_share_unsupported
+                            else -> null
+                        }
+                        if (message != null) {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    true
+                }
         }
 
         private fun setupDrop() {

@@ -45,9 +45,29 @@ $(BUILDDIR)/go-$(GO_VERSION)/.prepared: $(GRADLE_USER_HOME)/caches/golang/$(GO_T
 	patch -p1 -f -N -r- -d "$(dir $@)" < goruntime-boottime-over-monotonic.diff && \
 	touch "$@"'
 
+# The tethering support (rootless VPN hotspot / USB tethering) needs a small
+# change in github.com/fosrl/olm: MiddleDevice can feed a second kernel TUN
+# (Android's tethering test network) into the same WireGuard device, source-
+# NATing it onto the tunnel IP. The patched olm files live in olm-patch/ and
+# are overlaid onto a staged copy of the module, which is then used through a
+# -replace directive, so the module cache itself is never modified.
+OLM_PATCH_DIR := $(CURDIR)/olm-patch
+OLM_PATCH_FILES := $(shell find "$(OLM_PATCH_DIR)" -type f 2>/dev/null)
+OLM_STAGE := $(BUILDDIR)/olm-build
+
+$(OLM_STAGE)/go.mod: export PATH := $(BUILDDIR)/go-$(GO_VERSION)/bin/:$(PATH)
+$(OLM_STAGE)/go.mod: $(BUILDDIR)/go-$(GO_VERSION)/.prepared go.mod go.sum $(OLM_PATCH_FILES)
+	rm -rf "$(OLM_STAGE)" && mkdir -p "$(OLM_STAGE)/olm" && \
+	OLM_DIR=$$(go list -m -f '{{.Dir}}' github.com/fosrl/olm) && \
+	cp -a "$$OLM_DIR/." "$(OLM_STAGE)/olm/" && \
+	chmod -R u+w "$(OLM_STAGE)/olm" && \
+	cp -a "$(OLM_PATCH_DIR)/." "$(OLM_STAGE)/olm/" && \
+	cp go.mod "$(OLM_STAGE)/go.mod" && cp go.sum "$(OLM_STAGE)/go.sum" && \
+	go mod edit -modfile="$(OLM_STAGE)/go.mod" -replace github.com/fosrl/olm=$(abspath $(OLM_STAGE)/olm)
+
 $(DESTDIR)/libdrivetek-connect-go.so: export PATH := $(BUILDDIR)/go-$(GO_VERSION)/bin/:$(PATH)
-$(DESTDIR)/libdrivetek-connect-go.so: $(BUILDDIR)/go-$(GO_VERSION)/.prepared go.mod
+$(DESTDIR)/libdrivetek-connect-go.so: $(OLM_STAGE)/go.mod
 	OLM_VERSION=$$(go list -m -f '{{.Version}}' github.com/fosrl/olm | sed 's/^v//') && \
-	go build -tags linux -ldflags="-X golang.zx2c4.com/wireguard/ipc.socketDirectory=/data/data/$(ANDROID_PACKAGE_NAME)/cache/wireguard -X main.olmVersionOverride=$$OLM_VERSION -buildid=" -v -trimpath -buildvcs=false -o "$@" -buildmode c-shared
+	go build -modfile="$(OLM_STAGE)/go.mod" -tags linux -ldflags="-X golang.zx2c4.com/wireguard/ipc.socketDirectory=/data/data/$(ANDROID_PACKAGE_NAME)/cache/wireguard -X main.olmVersionOverride=$$OLM_VERSION -buildid=" -v -trimpath -buildvcs=false -o "$@" -buildmode c-shared
 
 .DELETE_ON_ERROR:

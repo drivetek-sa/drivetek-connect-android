@@ -96,6 +96,10 @@ public final class GoBackend implements Backend {
 
     private static native String stopTunnel();
 
+    private static native String nativeAddTetherDevice(int fd);
+
+    private static native String nativeRemoveTetherDevice();
+
     private static native String addDevice(int fd);
 
     private static native boolean takeRestartRequest();
@@ -181,6 +185,38 @@ public final class GoBackend implements Backend {
      */
     public String stopCurrentTunnel() {
         return stopTunnel();
+    }
+
+    /**
+     * Attach a second kernel TUN descriptor (Android's tethering test network) to the running
+     * tunnel, so hotspot and USB-tethered clients share the VPN's peers and routes. The Go side
+     * takes ownership of fd, including on error.
+     *
+     * @param fd The tethering TUN file descriptor
+     * @return Result string from adding the device ("Error:…" on failure)
+     */
+    public String addTetherDevice(int fd) {
+        try {
+            return nativeAddTetherDevice(fd);
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "Native library not loaded, cannot add tether device");
+            try {
+                ParcelFileDescriptor.adoptFd(fd).close();
+            } catch (Exception ignored) {}
+            return "Error: Native library not loaded";
+        }
+    }
+
+    /**
+     * Detach the tethering TUN from the running tunnel. The VPN TUN keeps working.
+     */
+    public String removeTetherDevice() {
+        try {
+            return nativeRemoveTetherDevice();
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "Native library not loaded, cannot remove tether device");
+            return "Error: Native library not loaded";
+        }
     }
 
     /**

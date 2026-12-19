@@ -12,6 +12,8 @@ extern char *initOlm(char *configJSON);
 extern char *startTunnel(int fd, char *configJSON);
 extern char *addDevice(int fd);
 extern char *stopTunnel();
+extern char *addTetherDevice(int fd);
+extern char *removeTetherDevice();
 extern int takeRestartRequest();
 extern char *restartTunnel(int fd);
 extern long getNetworkSettingsVersion();
@@ -56,6 +58,26 @@ JNIEXPORT jstring JNICALL Java_sa_drivetek_connect_PacketTunnel_GoBackend_addDev
 JNIEXPORT jstring JNICALL Java_sa_drivetek_connect_PacketTunnel_GoBackend_stopTunnel(JNIEnv *env, jclass c)
 {
 	char *result = stopTunnel();
+	if (!result)
+		return NULL;
+	jstring ret = (*env)->NewStringUTF(env, result);
+	free(result);
+	return ret;
+}
+
+JNIEXPORT jstring JNICALL Java_sa_drivetek_connect_PacketTunnel_GoBackend_nativeAddTetherDevice(JNIEnv *env, jclass c, jint fd)
+{
+	char *result = addTetherDevice(fd);
+	if (!result)
+		return NULL;
+	jstring ret = (*env)->NewStringUTF(env, result);
+	free(result);
+	return ret;
+}
+
+JNIEXPORT jstring JNICALL Java_sa_drivetek_connect_PacketTunnel_GoBackend_nativeRemoveTetherDevice(JNIEnv *env, jclass c)
+{
+	char *result = removeTetherDevice();
 	if (!result)
 		return NULL;
 	jstring ret = (*env)->NewStringUTF(env, result);

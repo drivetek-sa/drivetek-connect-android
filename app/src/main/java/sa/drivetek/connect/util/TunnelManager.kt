@@ -746,6 +746,38 @@ class TunnelManager private constructor(
         }
     }
 
+    // MARK: - Tethering (Share VPN via Tethering)
+
+    /** DNS servers the running tunnel advertises to Android, for the tethering test network. */
+    fun currentVpnDnsServers(): List<String> {
+        val backend = goBackend ?: return emptyList()
+        return backend.currentNetworkSettings?.dnsServers.orEmpty()
+    }
+
+    /**
+     * Attaches the tethering TUN descriptor to the running tunnel so tethered clients share its
+     * peers and routes. The Go side takes ownership of [fd] in every case.
+     */
+    fun attachTetherDevice(fd: Int): Boolean {
+        val backend = goBackend ?: return false
+        if (!_tunnelState.value.isFullyConnected) {
+            try {
+                android.os.ParcelFileDescriptor.adoptFd(fd).close()
+            } catch (_: Exception) {
+            }
+            return false
+        }
+        val result = backend.addTetherDevice(fd)
+        Log.i(tag, "Add tethering device: $result")
+        return !result.startsWith("Error:")
+    }
+
+    /** Detaches the tethering TUN; its clients are no longer forwarded into the tunnel. */
+    fun detachTetherDevice() {
+        val result = goBackend?.removeTetherDevice()
+        Log.i(tag, "Remove tethering device: $result")
+    }
+
     /**
      * Clean up resources
      */

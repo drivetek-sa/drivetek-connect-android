@@ -102,4 +102,13 @@
     <string name="drop_inbox_title">Inbox Name</string>
     <string name="drop_inbox_default">%s (from the device name)</string>
     <string name="drop_inbox_invalid">Use letters, digits, dots, dashes or underscores.</string>
+
+    <!-- Share VPN via Tethering -->
+    <string name="tethering_share_title">Share VPN via Tethering</string>
+    <string name="tethering_share_summary">Devices connected through this phone\'s Wi-Fi hotspot or USB tethering use the active VPN connection, with its private resources, exit node and DNS. Sharing stops when the VPN disconnects. Requires Shizuku 13 or newer (no root).</string>
+    <string name="tethering_share_needs_shizuku">Start Shizuku first, then turn this on again. Tethered devices will use the VPN while it is connected.</string>
+    <string name="tethering_share_shizuku_old">Sharing the VPN via tethering needs Shizuku 13 or newer.</string>
+    <string name="tethering_share_allow_shizuku">Allow Drivetek Connect in Shizuku to share the VPN.</string>
+    <string name="tethering_share_shizuku_requested">Allow Drivetek Connect in Shizuku. Sharing starts when the VPN is connected.</string>
+    <string name="tethering_share_unsupported">Sharing the VPN via tethering needs Android 13 or newer.</string>
 </resources>

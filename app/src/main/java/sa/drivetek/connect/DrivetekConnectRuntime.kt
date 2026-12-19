@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import sa.drivetek.connect.PacketTunnel.GoBackend
 import sa.drivetek.connect.drop.DropModel
+import sa.drivetek.connect.tethering.TetheringShareManager
 import sa.drivetek.connect.util.APIClient
 import sa.drivetek.connect.util.AccountManager
 import sa.drivetek.connect.util.AppFiles
@@ -192,6 +193,8 @@ class DrivetekConnectRuntime(private val context: Context) {
         accountManager = accountManager,
         tunnelManager = tunnelManager,
     )
+    /** Share VPN via Tethering: routes hotspot/USB clients into the active tunnel via Shizuku. */
+    val tetheringShare = TetheringShareManager(context, tunnelManager)
 
     init {
         // Apply the saved choice before a system-started service is created, and
@@ -202,6 +205,7 @@ class DrivetekConnectRuntime(private val context: Context) {
                 GoBackend.setPersistentNotificationEnabled(config.persistentVpnNotification)
             }
         }
+        tetheringShare.start()
         authManager.tunnelManager = tunnelManager
         authManager.requestUserDisconnect = { disconnectFromUser() }
         GoBackend.setAlwaysOnCallback(object : GoBackend.AlwaysOnCallback {

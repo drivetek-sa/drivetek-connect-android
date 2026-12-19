@@ -25,3 +25,13 @@
 -keep class * extends androidx.fragment.app.Fragment {
     public <init>();
 }
+
+# Shizuku runs TetheringUserService by name in a separate shell-uid process, and the AIDL stub is
+# the Binder contract between that process and the app.
+-keep class sa.drivetek.connect.tethering.TetheringUserService {
+    public <init>(android.content.Context);
+    *;
+}
+-keep interface sa.drivetek.connect.tethering.ITetheringService { *; }
+-keep class sa.drivetek.connect.tethering.ITetheringService$Stub { *; }
+-keep class sa.drivetek.connect.tethering.ITetheringService$Stub$Proxy { *; }

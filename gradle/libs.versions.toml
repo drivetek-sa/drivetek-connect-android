@@ -22,6 +22,7 @@ cardview = "1.0.0"
 browser = "1.8.0"
 biometricKtx = "1.1.0"
 swiperefreshlayout = "1.1.0"
+shizuku = "13.1.5"
 
 [libraries]
 androidx-biometric-ktx-v140alpha02 = { module = "androidx.biometric:biometric-ktx", version.ref = "biometricKtxVersion" }
@@ -54,6 +55,8 @@ androidx-cardview = { group = "androidx.cardview", name = "cardview", version.re
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 androidx-biometric-ktx = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometricKtx" }
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

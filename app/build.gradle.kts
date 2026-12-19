@@ -23,8 +23,8 @@ android {
         applicationId = "sa.drivetek.connect"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10700
-        versionName = drivetekVersion
+        versionCode = 10701 // test build 1 of 1.7: Share VPN via Tethering (pushed to Feather 19 Dec 2026)
+        versionName = "1.7.1"
         buildConfigField("String", "UPSTREAM_VERSION", "\"$upstreamVersion\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -68,6 +68,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        aidl = true
         buildConfig = true
     }
 }
@@ -102,6 +103,10 @@ dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.biometric.ktx.v140alpha02)
+
+    // Shizuku: runs the tethering helper as the shell user (rootless)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

@@ -130,6 +130,50 @@ Tests: `./gradlew :app:testDebugUnitTest --tests 'sa.drivetek.connect.drop.*'`
 real server when `DROP_TEST_URL` and `DROP_TEST_INBOX` are set; use the
 computer's own inbox.
 
+## Share VPN via Tethering
+
+Settings → General has a **Share VPN via Tethering** switch (`tetheringShareEnabled`,
+default off). While the VPN is fully connected, devices on this phone's Wi-Fi hotspot or
+USB tethering use the active tunnel with its existing peers, private-resource routes,
+exit node and DNS. No root and no configuration on the tethered devices are needed; it
+does need **Shizuku** (server 13 or newer) running on the phone, and **Android 13 or
+newer**. Code is in `app/src/main/java/sa/drivetek/connect/tethering/`.
+
+- **How it works.** Android never sends tethered (forwarded) traffic through an app's
+  VpnService, so the app asks Android for a *test network* TUN and tells tethering to
+  prefer test networks as its upstream (`TestNetworkManager.createTunInterface` /
+  `setupTestNetwork`, `TetheringManager.setPreferTestNetworks`, all called from a
+  Shizuku user service that runs as the shell user). Android keeps doing DHCP, NAT and
+  forwarding for hotspot and USB; that traffic now enters the test-network TUN instead of
+  mobile data or Wi-Fi. The app attaches a duplicate of that TUN descriptor to the
+  existing tunnel (`GoBackend.addTetherDevice`), and the Go backend feeds it into the same
+  WireGuard device as the VPN TUN. The seam is a small patch to `github.com/fosrl/olm`
+  carried in `tunnel/tools/libdrivetek-connect-go/olm-patch/`: `MiddleDevice` reads the
+  tether TUN alongside the VPN TUN, source-NATs tracked IPv4 TCP/UDP/ICMP flows onto the
+  client's tunnel IP (sites only accept the tunnel IP as source) and sends replies back
+  to the test TUN. DNS works because tethered queries go to the VPN's DNS address, which
+  reaches the tunnel DNS proxy through the same NAT. The shell helper fails closed: if
+  Android picks any upstream other than the test TUN it stops that tethering; if the VPN
+  disconnects the test TUN stays open but unread, so clients are blocked instead of
+  leaking.
+- **Limitations.** IPv4 only: the test network advertises only a documentation IPv4
+  address, so Android does not delegate an IPv6 prefix to clients (no IPv6 leak; no
+  IPv6 to tethered devices). Per-app exclusions and `exitNodeTakesPrecedence` aliases
+  behave as for any tunnel traffic, but excluded apps on the phone do not affect tethered
+  clients (they have no app identity on the phone). Turning the switch off stops the
+  hotspot/USB tethering that was using the route (Android's `stopTethering`). The
+  test-network preference is global per device; do not run another tool that uses it at
+  the same time. If the helper process dies while a hotspot is active, Android can fall
+  back to the physical upstream for a moment before the app restarts the helper and the
+  test network; if that happens, turn hotspot/USB tethering off to be safe. One UI may
+  restart the hotspot when protection begins (Android re-evaluates its upstream on
+  start). Requires the Shizuku permission for this app. Wi-Fi + hotspot concurrency
+  (using Wi-Fi as a client while hosting a hotspot) is device-dependent as usual.
+- **Tests.** `app/src/test/.../tethering/TetheringSharePolicyTest.kt` (when the TUN is
+  attached). The Go NAT/routing logic is tested in
+  `olm-patch/device/tethering_test.go` (run with `go test` against a staged olm module;
+  see the Makefile).
+
 ## Build
 
 Needs the Android SDK with NDK `29.0.14206865` and JDK 21; the Go toolchain for

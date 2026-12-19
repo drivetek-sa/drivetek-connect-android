@@ -285,6 +285,44 @@ func addDevice(fd C.int) *C.char {
 	return C.CString("Device added successfully")
 }
 
+// addTetherDevice attaches a second kernel TUN (Android's tethering test
+// network, created by the Shizuku helper) to the running tunnel so hotspot
+// and USB-tethered clients share the VPN's peers and routes. olm takes
+// ownership of fd, including on error.
+//
+//export addTetherDevice
+func addTetherDevice(fd C.int) *C.char {
+	tunnelMutex.Lock()
+	defer tunnelMutex.Unlock()
+
+	if !tunnelRunning || olmInstance == nil {
+		_ = syscall.Close(int(fd))
+		appLogger.Warn("Ignoring tether device: tunnel is not running")
+		return C.CString("Error: Tunnel not running")
+	}
+	if err := olmInstance.AddTetherDevice(uint32(fd)); err != nil {
+		appLogger.Error("Failed to add tether device: %v", err)
+		return C.CString(fmt.Sprintf("Error: Failed to add tether device: %v", err))
+	}
+	appLogger.Info("Tethering device added")
+	return C.CString("Tethering device added")
+}
+
+// removeTetherDevice detaches the tethering TUN, if any, from the running
+// tunnel. The VPN TUN keeps working.
+//
+//export removeTetherDevice
+func removeTetherDevice() *C.char {
+	tunnelMutex.Lock()
+	defer tunnelMutex.Unlock()
+
+	if olmInstance != nil {
+		olmInstance.RemoveTetherDevice()
+	}
+	appLogger.Info("Tethering device removed")
+	return C.CString("Tethering device removed")
+}
+
 //export stopTunnel
 func stopTunnel() *C.char {
 	appLogger.Debug("Stopping tunnel")
