@@ -1,9 +1,9 @@
 # Drivetek Connect for Android
 
 Drivetek's client for Android devices. It connects to Drivetek's server at
-`p.aloqaili.xyz` by default, or to a self-hosted server you enter at sign-in.
+`connect.aloqaili.xyz` by default, or to a self-hosted server you enter at sign-in.
 
-Based on Pangolin by Fossorial, Inc., AGPL-3.0: <https://github.com/fosrl/android>
+Licensed under the AGPL-3.0 ([LICENSE](LICENSE)).
 
 ## Download & Install
 

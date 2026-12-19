@@ -1,8 +1,8 @@
 # Drivetek Connect
 
-Drivetek's Android client for its self-hosted server at `p.aloqaili.xyz`, a
+Drivetek's Android client for its self-hosted server at `connect.aloqaili.xyz`, a
 fork of [fosrl/android](https://github.com/fosrl/android) (AGPL-3.0,
-© Fossorial, Inc.); the README and About screen carry the attribution. The
+© Fossorial, Inc.); the About screen shows the AGPL notices (no "Based on Pangolin" line, owner, 18 Dec 2026). The
 `drivetek` branch carries Drivetek's changes on top of upstream; `main`
 follows upstream.
 
@@ -17,8 +17,8 @@ follows upstream.
 - Name "Drivetek Connect", Drivetek "D" launcher and tile icons, the
   "DRIVETEK." wordmark, and the teal `#00B8A9` / navy `#0A1F44` colors from
   drivetek.sa. Upstream's documentation, terms and privacy links are gone;
-  Documentation opens this file, and About keeps the attribution with a link
-  to upstream and to this fork's source.
+  Documentation opens this file, and About shows the AGPL notices linking
+  `LICENSE`, and this fork's source.
 - Version: the Drivetek number all the apps share and release together
   (`1.0`, `1.1`…), shown with the upstream release this branch is rebased on
   ("1.0 - 0.12.0"). Both are at the top of `app/build.gradle.kts`; the server
@@ -30,9 +30,11 @@ follows upstream.
   (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), or another path
   given as `-PdrivetekKeystoreProperties=…`. Without it the release APK is
   unsigned, as upstream. The key is not in this repository.
-- The built-in server is Drivetek's, `https://p.aloqaili.xyz`
+- The built-in server is Drivetek's, `https://connect.aloqaili.xyz`
   (`util/DrivetekServer.kt`), in place of upstream's hosted service. Sign-in
-  offers "Drivetek" or "Self-hosted" with a URL.
+  offers "Drivetek" or "Self-hosted" with a URL. The server's earlier names,
+  `p.aloqaili.xyz` and `pangolin.aloqaili.xyz`, still count as Drivetek
+  (`DrivetekServer.isDefault`): its API still answers on them.
 - What the server sees: the agent "Drivetek Connect Android", the
   device-login application name "Drivetek Connect Android Client" and the user
   agent `drivetek-connect-android-<upstream version>`. The server only stores

@@ -28,7 +28,7 @@ class DeviceAuthPollTest {
 
     @Test
     fun networkAndServerTroubleAreRetried() {
-        assertTrue(isTransientPollError(APIError.NetworkError(java.net.UnknownHostException("p.aloqaili.xyz"))))
+        assertTrue(isTransientPollError(APIError.NetworkError(java.net.UnknownHostException("connect.aloqaili.xyz"))))
         assertTrue(isTransientPollError(APIError.NetworkError(java.net.SocketTimeoutException())))
         assertTrue(isTransientPollError(APIError.DecodingError(IllegalArgumentException("<html>"))))
         assertTrue(isTransientPollError(APIError.InvalidResponse))

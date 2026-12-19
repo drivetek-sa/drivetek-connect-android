@@ -92,13 +92,13 @@
                         android:textSize="16sp"
                         android:textColor="?attr/colorOnSurface" />
 
-                    <!-- AGPL-3.0: the attribution to upstream and a link to this fork's source. -->
+                    <!-- AGPL-3.0: the legal notices (copyright, license, no warranty); the source link follows. -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:autoLink="web"
-                        android:text="Based on Pangolin by Fossorial, Inc., AGPL-3.0: https://github.com/fosrl/android"
+                        android:text="© Fossorial, Inc. and Drivetek. AGPL-3.0, no warranty: https://github.com/t1nk333r/drivetek-connect-android/blob/drivetek/LICENSE"
                         android:textSize="12sp"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
