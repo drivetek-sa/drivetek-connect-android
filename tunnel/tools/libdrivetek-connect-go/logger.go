@@ -204,13 +204,14 @@ func init() {
     // Also set crash output
     debug.SetTraceback("all")
     
-    // Your existing signal handlers can stay for SIGUSR2
+    // SIGUSR2 logs the stack of every goroutine (`kill -USR2 <pid>` on a
+    // debuggable build), e.g. to see where a stuck tunnel is blocked.
     signals := make(chan os.Signal, 1)
     signal.Notify(signals, unix.SIGUSR2)
     go func() {
         for range signals {
-            buf := make([]byte, 1<<20)
-            C.__android_log_write(C.ANDROID_LOG_ERROR, cstring("GoBackend/Stacktrace"), (*C.char)(unsafe.Pointer(&buf[0])))
+            appLogger.Error("SIGUSR2: the stacks of all goroutines follow")
+            logGoroutineStacks()
         }
     }()
 	
