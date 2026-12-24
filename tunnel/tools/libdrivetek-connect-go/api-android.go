@@ -336,10 +336,17 @@ func stopTunnel() *C.char {
 		return C.CString("Error: Tunnel not running")
 	}
 
-	// Stop OLM tunnel
+	// Stop OLM tunnel, but don't wait on it forever: a stop that blocks inside
+	// olm would keep tunnelMutex held and the socket open with its last status.
 	if olmInstance != nil {
-		if err := olmInstance.StopTunnel(); err != nil {
-			appLogger.Error("Failed to stop tunnel: %v", err)
+		o := olmInstance
+		if !runWithin(stopTunnelTimeout, func() {
+			if err := o.StopTunnel(); err != nil {
+				appLogger.Error("Failed to stop tunnel: %v", err)
+			}
+		}) {
+			appLogger.Error("olm did not stop within %v; the stacks of all goroutines follow", stopTunnelTimeout)
+			logGoroutineStacks()
 		}
 		if err := olmInstance.StopApi(); err != nil {
 			appLogger.Error("Failed to stop API: %v", err)
